@@ -16,7 +16,7 @@ async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 export async function signHmac(method: string, path: string, bodyText: string): Promise<Record<string, string>> {
   const secret = await keyFor("hmac-secret");
-  if (!secret || !crypto.subtle) return {};
+  if (!secret || typeof crypto === "undefined" || !crypto.subtle) return {};
   const ts = String(Math.floor(Date.now() / 1000));
   const enc = new TextEncoder();
   const bodyHash = await sha256Hex(enc.encode(bodyText));

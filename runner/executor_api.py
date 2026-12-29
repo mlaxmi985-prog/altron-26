@@ -409,10 +409,18 @@ class SyncRequest(BaseModel):
 def health():
     return {
         "ok": True,
-        "service": "altron-26",
+        "service": ROOT_DIR.name,
         "version": "2.0.0",
         "locked": STATE["locked"],
         "emergency_lockdown": STATE["emergency_lockdown"],
+        "optional_keys": {
+            "gemini": bool(providers.key_for("gemini")),
+            "openai": bool(providers.key_for("openai")),
+            "anthropic": bool(providers.key_for("anthropic")),
+            "elevenlabs": bool(providers.key_for("elevenlabs")),
+            "owner_token": bool(_env_token()),
+            "hmac_secret": bool(_env_hmac_secret()),
+        },
     }
 
 

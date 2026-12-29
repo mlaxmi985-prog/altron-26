@@ -136,7 +136,7 @@ async function askAI(
       notes.push("Cloud: " + (e instanceof ApiError ? e.message : "server unreachable") + ".");
     }
   }
-  if (!direct && !cloudUrl()) notes.push("No API key saved (add one in SETTINGS).");
+  if (!direct && !cloudUrl()) notes.push("Local/IndexedDB mode active (optional keys can be added in SETTINGS).");
   return { note: notes.join(" ") };
 }
 

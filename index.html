@@ -487,18 +487,31 @@ h2 {
   </section>
 
   <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
-    <h2>Cloud Executor Backend (Target: altron-26)</h2>
-    <label class="field-label" for="url">Backend HTTPS URL</label>
-    <input id="url" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="https://your-altron-26.onrender.com">
-    <label class="field-label" for="token">ALTRON_OWNER_TOKEN</label>
-    <input id="token" type="password" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Owner auth token">
+    <div class="card" id="optionalKeysNotice">
+      <small>Optional Keys · Local / IndexedDB Ready</small>
+      All keys (GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, ELEVENLABS_API_KEY, ALTRON_OWNER_TOKEN, ALTRON_HMAC_SECRET) are optional at build and startup. Leave them empty to run locally with IndexedDB, Vault notes, and 37-agent routing.
+    </div>
+
+    <h2>Cloud Executor &amp; Optional Auth Tokens</h2>
+    <label class="field-label" for="url">Backend HTTPS URL (Optional)</label>
+    <input id="url" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="https://your-runner.onrender.com (optional)">
+    <label class="field-label" for="token">ALTRON_OWNER_TOKEN (Optional)</label>
+    <input id="token" type="password" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Optional owner auth token">
     <div class="row">
       <button type="button" class="main" id="saveUrl">Save Cloud</button>
       <button type="button" id="ping">Test API</button>
     </div>
-    <div class="card" id="cloudState">Target repository locked to altron-26.</div>
+    <div class="card" id="cloudState">Running in local/IndexedDB mode (cloud optional).</div>
 
-    <h2>AI &amp; Voice Keys (Encrypted on Device Only)</h2>
+    <label class="field-label" for="settingsHmac">ALTRON_HMAC_SECRET (Optional, encrypted on device)</label>
+    <input id="settingsHmac" type="password" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Optional HMAC signing secret">
+    <div class="row">
+      <button type="button" class="main" id="saveSettingsHmac">Save HMAC</button>
+      <button type="button" id="clearSettingsHmac">Revoke HMAC</button>
+    </div>
+    <div class="card" id="settingsHmacState">Optional HMAC secret not set (only needed for signed backend /execute or /unlock).</div>
+
+    <h2>Optional AI &amp; Voice Keys (Encrypted in IndexedDB Only)</h2>
     <div id="providerList"></div>
 
     <h2>Appearance &amp; Storage</h2>
@@ -598,15 +611,18 @@ h2 {
   var ram = new Map(STORES.map((s) => [s, /* @__PURE__ */ new Map()]));
   var dbPromise = null;
   function open() {
+    if (typeof indexedDB === "undefined") return Promise.resolve(null);
     dbPromise ?? (dbPromise = new Promise((resolve) => {
-      const timer = setTimeout(() => resolve(null), 3e3);
+      const timer = setTimeout(() => resolve(null), 1500);
       const give = (db) => {
         clearTimeout(timer);
         resolve(db);
       };
       try {
         const req = indexedDB.open("altron", 2);
-        req.onupgradeneeded = () => STORES.filter((s) => !req.result.objectStoreNames.contains(s)).forEach((s) => req.result.createObjectStore(s, { keyPath: "id" }));
+        req.onupgradeneeded = () => STORES.filter((s) => !req.result.objectStoreNames.contains(s)).forEach(
+          (s) => req.result.createObjectStore(s, { keyPath: "id" })
+        );
         req.onsuccess = () => {
           req.result.onversionchange = () => {
             req.result.close();
@@ -628,26 +644,44 @@ h2 {
     const db = await open();
     if (!db) return void 0;
     return new Promise((resolve, reject) => {
-      const t = db.transaction(name, mode);
-      const req = work(t.objectStore(name));
-      t.oncomplete = () => resolve(req.result);
-      t.onerror = t.onabort = () => reject(t.error ?? new Error("Storage error"));
+      try {
+        const t = db.transaction(name, mode);
+        const req = work(t.objectStore(name));
+        t.oncomplete = () => resolve(req.result);
+        t.onerror = t.onabort = () => reject(t.error ?? new Error("Storage error"));
+      } catch (e) {
+        reject(e);
+      }
     });
   }
   async function dbPut(s, item) {
-    if (await open()) await tx(s, "readwrite", (os) => os.put(item));
-    else ram.get(s).set(item.id, item);
+    ram.get(s).set(item.id, item);
+    try {
+      if (await open()) await tx(s, "readwrite", (os) => os.put(item));
+    } catch {
+    }
   }
   async function dbDel(s, id) {
-    if (await open()) await tx(s, "readwrite", (os) => os.delete(id));
-    else ram.get(s).delete(id);
+    ram.get(s).delete(id);
+    try {
+      if (await open()) await tx(s, "readwrite", (os) => os.delete(id));
+    } catch {
+    }
   }
   async function dbClear(s) {
-    if (await open()) await tx(s, "readwrite", (os) => os.clear());
-    else ram.get(s).clear();
+    ram.get(s).clear();
+    try {
+      if (await open()) await tx(s, "readwrite", (os) => os.clear());
+    } catch {
+    }
   }
   async function dbAll(s) {
-    const rows = await open() ? await tx(s, "readonly", (os) => os.getAll()) : [...ram.get(s).values()];
+    let rows = [];
+    try {
+      rows = await open() ? await tx(s, "readonly", (os) => os.getAll()) : [...ram.get(s).values()];
+    } catch {
+      rows = [...ram.get(s).values()];
+    }
     return rows.sort((a, b) => a.time - b.time);
   }
   var uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -660,6 +694,121 @@ h2 {
       await dbPut("logs", { id: uid(), time: Date.now(), message: message2 });
       await trim("logs", 100);
     } catch {
+    }
+  }
+
+  // web/src/keys.ts
+  var DEVICE = "device-key";
+  var ramKeys = /* @__PURE__ */ new Map();
+  var hasSubtle = () => typeof window !== "undefined" && !!window.isSecureContext && !!window.crypto?.subtle;
+  async function deviceKey() {
+    if (!hasSubtle()) return null;
+    try {
+      const found = (await dbAll("keys")).find((k) => k.id === DEVICE);
+      if (found?.key) return found.key;
+      const key2 = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      await dbPut("keys", { id: DEVICE, time: Date.now(), key: key2 });
+      return key2;
+    } catch {
+      return null;
+    }
+  }
+  async function saveKey(id, value) {
+    if (!value) return { persisted: false };
+    const devKey = await deviceKey();
+    if (!devKey) {
+      ramKeys.set(id, value);
+      return { persisted: false };
+    }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, devKey, new TextEncoder().encode(value));
+    await dbPut("keys", { id, time: Date.now(), iv, data, tail: value.slice(-4) });
+    ramKeys.delete(id);
+    return { persisted: true };
+  }
+  async function keyFor(id) {
+    if (ramKeys.has(id)) return ramKeys.get(id);
+    if (!hasSubtle()) return null;
+    try {
+      const row = (await dbAll("keys")).find((k) => k.id === id);
+      if (!row?.iv || !row.data) return null;
+      const devKey = await deviceKey();
+      if (!devKey) return null;
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: row.iv }, devKey, row.data);
+      return new TextDecoder().decode(plain);
+    } catch {
+      return null;
+    }
+  }
+  async function removeKey(id) {
+    ramKeys.delete(id);
+    await dbDel("keys", id);
+  }
+  async function keyTails() {
+    const out = {};
+    try {
+      for (const k of await dbAll("keys")) {
+        if (k.id !== DEVICE) out[k.id] = k.tail ?? "";
+      }
+    } catch {
+    }
+    for (const [id, val] of ramKeys.entries()) {
+      out[id] = val.slice(-4);
+    }
+    return out;
+  }
+
+  // web/src/api.ts
+  var ApiError = class extends Error {
+    constructor(message2, status) {
+      super(message2);
+      this.status = status;
+    }
+  };
+  var cloudUrl = () => store.get("url", "");
+  var canCloud = () => !!cloudUrl() && navigator.onLine && store.get("mode", "auto") !== "offline";
+  async function sha256Hex(bytes) {
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+    return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function signHmac(method, path, bodyText) {
+    const secret = await keyFor("hmac-secret");
+    if (!secret || typeof crypto === "undefined" || !crypto.subtle) return {};
+    const ts = String(Math.floor(Date.now() / 1e3));
+    const enc = new TextEncoder();
+    const bodyHash = await sha256Hex(enc.encode(bodyText));
+    const canonical = enc.encode(`${ts}.${method.toUpperCase()}.${path}.${bodyHash}`);
+    const cryptoKey = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("HMAC", cryptoKey, canonical);
+    const hex = [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    return { "X-Altron-Timestamp": ts, "X-Altron-Signature": hex };
+  }
+  async function api(path, body, ms = 6e4, signed = false) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), ms);
+    const method = body === void 0 ? "GET" : "POST";
+    const bodyText = body === void 0 ? "" : JSON.stringify(body);
+    const headers = {
+      "Content-Type": "application/json",
+      "X-Altron-Token": store.get("token", "")
+    };
+    if (signed) {
+      Object.assign(headers, await signHmac(method, path.split("?")[0], bodyText));
+    }
+    try {
+      const res = await fetch(cloudUrl() + path, {
+        method,
+        headers,
+        body: body === void 0 ? void 0 : bodyText,
+        signal: ctl.signal
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new ApiError(typeof json.detail === "string" ? json.detail : "Server error " + res.status, res.status);
+      }
+      return json;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -730,91 +879,6 @@ h2 {
       return await openBox(item.enc, key);
     } catch {
       return null;
-    }
-  }
-
-  // web/src/keys.ts
-  var DEVICE = "device-key";
-  async function deviceKey() {
-    requireSecure();
-    const found = (await dbAll("keys")).find((k) => k.id === DEVICE);
-    if (found?.key) return found.key;
-    const key2 = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-    await dbPut("keys", { id: DEVICE, time: Date.now(), key: key2 });
-    return key2;
-  }
-  async function saveKey(id, value) {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await deviceKey(), new TextEncoder().encode(value));
-    await dbPut("keys", { id, time: Date.now(), iv, data, tail: value.slice(-4) });
-  }
-  async function keyFor(id) {
-    try {
-      const row = (await dbAll("keys")).find((k) => k.id === id);
-      if (!row?.iv || !row.data) return null;
-      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: row.iv }, await deviceKey(), row.data);
-      return new TextDecoder().decode(plain);
-    } catch {
-      return null;
-    }
-  }
-  var removeKey = (id) => dbDel("keys", id);
-  async function keyTails() {
-    const rows = (await dbAll("keys")).filter((k) => k.id !== DEVICE);
-    return Object.fromEntries(rows.map((k) => [k.id, k.tail ?? ""]));
-  }
-
-  // web/src/api.ts
-  var ApiError = class extends Error {
-    constructor(message2, status) {
-      super(message2);
-      this.status = status;
-    }
-  };
-  var cloudUrl = () => store.get("url", "");
-  var canCloud = () => !!cloudUrl() && navigator.onLine && store.get("mode", "auto") !== "offline";
-  async function sha256Hex(bytes) {
-    const hash = await crypto.subtle.digest("SHA-256", bytes);
-    return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  }
-  async function signHmac(method, path, bodyText) {
-    const secret = await keyFor("hmac-secret");
-    if (!secret || !crypto.subtle) return {};
-    const ts = String(Math.floor(Date.now() / 1e3));
-    const enc = new TextEncoder();
-    const bodyHash = await sha256Hex(enc.encode(bodyText));
-    const canonical = enc.encode(`${ts}.${method.toUpperCase()}.${path}.${bodyHash}`);
-    const cryptoKey = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-    const sig = await crypto.subtle.sign("HMAC", cryptoKey, canonical);
-    const hex = [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    return { "X-Altron-Timestamp": ts, "X-Altron-Signature": hex };
-  }
-  async function api(path, body, ms = 6e4, signed = false) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), ms);
-    const method = body === void 0 ? "GET" : "POST";
-    const bodyText = body === void 0 ? "" : JSON.stringify(body);
-    const headers = {
-      "Content-Type": "application/json",
-      "X-Altron-Token": store.get("token", "")
-    };
-    if (signed) {
-      Object.assign(headers, await signHmac(method, path.split("?")[0], bodyText));
-    }
-    try {
-      const res = await fetch(cloudUrl() + path, {
-        method,
-        headers,
-        body: body === void 0 ? void 0 : bodyText,
-        signal: ctl.signal
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new ApiError(typeof json.detail === "string" ? json.detail : "Server error " + res.status, res.status);
-      }
-      return json;
-    } finally {
-      clearTimeout(timer);
     }
   }
 
@@ -1425,7 +1489,7 @@ Queued: ${(await dbAll("outbox")).length}`,
         notes.push("Cloud: " + (e instanceof ApiError ? e.message : "server unreachable") + ".");
       }
     }
-    if (!direct && !cloudUrl()) notes.push("No API key saved (add one in SETTINGS).");
+    if (!direct && !cloudUrl()) notes.push("Local/IndexedDB mode active (optional keys can be added in SETTINGS).");
     return { note: notes.join(" ") };
   }
   async function runCommand(raw) {
@@ -1603,26 +1667,50 @@ Queued: ${(await dbAll("outbox")).length}`,
     });
   });
   async function refreshHmacStatus() {
-    const secret = await keyFor("hmac-secret");
-    $("hmacStatus").textContent = secret ? `HMAC-SHA256 key stored locally (••••${secret.slice(-4)}). Ready to sign privileged routes.` : "HMAC not configured on device. Add ALTRON_HMAC_SECRET to sign /execute, /mcp/call, and /unlock.";
+    try {
+      const secret = await keyFor("hmac-secret");
+      const msg = secret ? `Optional HMAC-SHA256 key stored locally (••••${secret.slice(-4)}).` : "Optional HMAC secret not set (only needed for signed backend /execute, /mcp/call, or /unlock).";
+      $("hmacStatus").textContent = msg;
+      $("settingsHmacState").textContent = msg;
+    } catch {
+      $("hmacStatus").textContent = "HMAC status using local fallback.";
+      $("settingsHmacState").textContent = "HMAC status using local fallback.";
+    }
+  }
+  async function saveHmacFrom(inputId) {
+    const val = input(inputId).value.trim();
+    if (!val) {
+      toast("No HMAC secret entered (optional)");
+      return;
+    }
+    if (val.length < 8) return toast("HMAC secret needs 8+ characters");
+    const res = await saveKey("hmac-secret", val);
+    input(inputId).value = "";
+    await refreshHmacStatus();
+    toast(res.persisted ? "HMAC secret encrypted in IndexedDB" : "HMAC secret stored for this session");
   }
   on("saveHmacBtn", async (el) => {
     if (!isOwner()) return;
-    await withBusy(el, "Saving…", async () => {
-      const val = input("hmacSecret").value.trim();
-      if (val.length < 8) return toast("HMAC secret needs 8+ characters");
-      await saveKey("hmac-secret", val);
-      input("hmacSecret").value = "";
-      await refreshHmacStatus();
-      toast("HMAC secret encrypted on device");
-    });
+    await withBusy(el, "Saving…", () => saveHmacFrom("hmacSecret"));
+  });
+  on("saveSettingsHmac", async (el) => {
+    if (!isOwner()) return;
+    await withBusy(el, "Saving…", () => saveHmacFrom("settingsHmac"));
   });
   on("clearHmacBtn", async (el) => {
     if (!isOwner()) return;
     await withBusy(el, "Revoking…", async () => {
       await removeKey("hmac-secret");
       await refreshHmacStatus();
-      toast("HMAC secret revoked");
+      toast("HMAC secret cleared");
+    });
+  });
+  on("clearSettingsHmac", async (el) => {
+    if (!isOwner()) return;
+    await withBusy(el, "Revoking…", async () => {
+      await removeKey("hmac-secret");
+      await refreshHmacStatus();
+      toast("HMAC secret cleared");
     });
   });
   async function setLock(value, emergency = false) {
@@ -1939,11 +2027,15 @@ Queued: ${(await dbAll("outbox")).length}`,
           }
           const defModel = defaultModelFor(id);
           store.set("model." + id, m === defModel ? "" : m);
-          if (value) await saveKey(id, value);
+          let msg = "Model/Voice preference saved.";
+          if (value) {
+            const saved = await saveKey(id, value);
+            msg = saved.persisted ? "Saved securely in device IndexedDB." : "Saved in memory for this session (APK/HTTPS needed for persistent IndexedDB encryption).";
+          }
           key2.value = "";
           model.value = modelFor(id);
           await paintKeys();
-          stateMsg.textContent = value ? "Saved securely in device IndexedDB." : "Model/Voice preference saved.";
+          stateMsg.textContent = msg;
           toast(info.name + " saved");
           safe(() => flushOutbox(true));
         })
@@ -2057,10 +2149,10 @@ Queued: ${(await dbAll("outbox")).length}`,
     $("lockBanner").hidden = !locked;
     setOrb(locked ? "locked" : "idle");
     const online = getMode() !== "offline" && navigator.onLine;
-    const label = locked ? "LOCKDOWN" : !online ? "OFFLINE" : hasKeys ? "AI KEYS" : canCloud() ? "CLOUD" : "NO KEY";
+    const label = locked ? "LOCKDOWN" : !online ? "OFFLINE" : hasKeys ? "AI KEYS" : canCloud() ? "CLOUD" : "LOCAL · IDB";
     const badge = $("netBadge");
     badge.textContent = label;
-    badge.className = "badge " + (locked ? "bad" : label === "AI KEYS" || label === "CLOUD" ? "ok" : "warn");
+    badge.className = "badge " + (locked ? "bad" : label === "OFFLINE" ? "warn" : "ok");
     $("personaBadge").textContent = persona === "ethical_hacking" ? "ETHICAL HACK" : "FRIENDLY BEAST";
     $("modeBeast").setAttribute("aria-pressed", String(persona === "friendly_beast"));
     $("modeHack").setAttribute("aria-pressed", String(persona === "ethical_hacking"));
@@ -2215,10 +2307,33 @@ Phone Keys: ${saved.join(", ") || "none"}${"elevenlabs" in tails ? " + ElevenLab
   }, 3e4);
   buildProviders();
   renderAgents();
+  paint();
+  if (!$("feed").childElementCount) {
+    const welcome = card(
+      $("feed"),
+      "ALTRON · Local / IndexedDB Ready",
+      "All API keys and tokens are optional at startup. Offline commands, Vault notes, and 37-agent routing work immediately."
+    );
+    const openSettings = document.createElement("button");
+    openSettings.type = "button";
+    openSettings.textContent = "Optional: Add Keys in SETTINGS";
+    openSettings.style.marginTop = "8px";
+    on(openSettings, () => showTab("settings"));
+    welcome.append(openSettings);
+  }
   safe(async () => {
-    await paintKeys();
-    await refreshHmacStatus();
-    await flushOutbox();
+    try {
+      await paintKeys();
+    } catch {
+    }
+    try {
+      await refreshHmacStatus();
+    } catch {
+    }
+    try {
+      await flushOutbox();
+    } catch {
+    }
   });
 })();
 </script>

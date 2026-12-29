@@ -147,3 +147,30 @@ def test_provider_fallback_and_personas(monkeypatch):
     assert data["persona"] == "ethical_hacking"
     assert any("Ethical Hacking" in s for s in seen_systems)
     assert data["failures"] == ["Claude Fable 5.2: TimeoutError"]
+
+
+def test_startup_and_routes_with_all_keys_empty(monkeypatch):
+    for var in (
+        "GEMINI_API_KEY",
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "DEEPSEEK_API_KEY",
+        "ELEVENLABS_API_KEY",
+        "ALTRON_OWNER_TOKEN",
+        "ALTRON_HMAC_SECRET",
+    ):
+        monkeypatch.setenv(var, "")
+    monkeypatch.setattr(executor_api, "OWNER_TOKEN", "")
+    monkeypatch.setattr(executor_api, "HMAC_SECRET", "")
+
+    with TestClient(executor_api.app) as empty_client:
+        health = empty_client.get("/health")
+        assert health.status_code == 200
+        body = health.json()
+        assert body["ok"] is True
+        assert all(v is False for v in body["optional_keys"].values())
+        assert empty_client.get("/agents").status_code == 200
+        assert empty_client.get("/skills").status_code == 200
+        # Unconfigured owner-only route cleanly returns 503 JSON, never crashing
+        assert empty_client.get("/status").status_code == 503
+

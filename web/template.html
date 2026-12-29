@@ -162,18 +162,31 @@
   </section>
 
   <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
-    <h2>Cloud Executor Backend (Target: altron-26)</h2>
-    <label class="field-label" for="url">Backend HTTPS URL</label>
-    <input id="url" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="https://your-altron-26.onrender.com">
-    <label class="field-label" for="token">ALTRON_OWNER_TOKEN</label>
-    <input id="token" type="password" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Owner auth token">
+    <div class="card" id="optionalKeysNotice">
+      <small>Optional Keys · Local / IndexedDB Ready</small>
+      All keys (GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, ELEVENLABS_API_KEY, ALTRON_OWNER_TOKEN, ALTRON_HMAC_SECRET) are optional at build and startup. Leave them empty to run locally with IndexedDB, Vault notes, and 37-agent routing.
+    </div>
+
+    <h2>Cloud Executor &amp; Optional Auth Tokens</h2>
+    <label class="field-label" for="url">Backend HTTPS URL (Optional)</label>
+    <input id="url" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="https://your-runner.onrender.com (optional)">
+    <label class="field-label" for="token">ALTRON_OWNER_TOKEN (Optional)</label>
+    <input id="token" type="password" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Optional owner auth token">
     <div class="row">
       <button type="button" class="main" id="saveUrl">Save Cloud</button>
       <button type="button" id="ping">Test API</button>
     </div>
-    <div class="card" id="cloudState">Target repository locked to altron-26.</div>
+    <div class="card" id="cloudState">Running in local/IndexedDB mode (cloud optional).</div>
 
-    <h2>AI &amp; Voice Keys (Encrypted on Device Only)</h2>
+    <label class="field-label" for="settingsHmac">ALTRON_HMAC_SECRET (Optional, encrypted on device)</label>
+    <input id="settingsHmac" type="password" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Optional HMAC signing secret">
+    <div class="row">
+      <button type="button" class="main" id="saveSettingsHmac">Save HMAC</button>
+      <button type="button" id="clearSettingsHmac">Revoke HMAC</button>
+    </div>
+    <div class="card" id="settingsHmacState">Optional HMAC secret not set (only needed for signed backend /execute or /unlock).</div>
+
+    <h2>Optional AI &amp; Voice Keys (Encrypted in IndexedDB Only)</h2>
     <div id="providerList"></div>
 
     <h2>Appearance &amp; Storage</h2>

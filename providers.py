@@ -50,6 +50,8 @@ def _post(url, headers, body, timeout=90.0):
 def call(pid, system, turns, command):
     """turns is a list of (user, assistant) pairs."""
     key, model = key_for(pid), model_for(pid)
+    if not key:
+        raise ValueError(f"{PROVIDERS[pid]['keyName']} not configured")
     chat = [{"role": role, "content": text}
             for user, reply in turns for role, text in (("user", user), ("assistant", reply))]
     chat.append({"role": "user", "content": command})

@@ -121,22 +121,40 @@ on("pinBtn", async (el) => {
 });
 
 async function refreshHmacStatus(): Promise<void> {
-  const secret = await keyFor("hmac-secret");
-  $("hmacStatus").textContent = secret
-    ? `HMAC-SHA256 key stored locally (••••${secret.slice(-4)}). Ready to sign privileged routes.`
-    : "HMAC not configured on device. Add ALTRON_HMAC_SECRET to sign /execute, /mcp/call, and /unlock.";
+  try {
+    const secret = await keyFor("hmac-secret");
+    const msg = secret
+      ? `Optional HMAC-SHA256 key stored locally (••••${secret.slice(-4)}).`
+      : "Optional HMAC secret not set (only needed for signed backend /execute, /mcp/call, or /unlock).";
+    $("hmacStatus").textContent = msg;
+    $("settingsHmacState").textContent = msg;
+  } catch {
+    $("hmacStatus").textContent = "HMAC status using local fallback.";
+    $("settingsHmacState").textContent = "HMAC status using local fallback.";
+  }
+}
+
+async function saveHmacFrom(inputId: string): Promise<void> {
+  const val = input(inputId).value.trim();
+  if (!val) {
+    toast("No HMAC secret entered (optional)");
+    return;
+  }
+  if (val.length < 8) return toast("HMAC secret needs 8+ characters");
+  const res = await saveKey("hmac-secret", val);
+  input(inputId).value = "";
+  await refreshHmacStatus();
+  toast(res.persisted ? "HMAC secret encrypted in IndexedDB" : "HMAC secret stored for this session");
 }
 
 on("saveHmacBtn", async (el) => {
   if (!isOwner()) return;
-  await withBusy(el as HTMLButtonElement, "Saving…", async () => {
-    const val = input("hmacSecret").value.trim();
-    if (val.length < 8) return toast("HMAC secret needs 8+ characters");
-    await saveKey("hmac-secret", val);
-    input("hmacSecret").value = "";
-    await refreshHmacStatus();
-    toast("HMAC secret encrypted on device");
-  });
+  await withBusy(el as HTMLButtonElement, "Saving…", () => saveHmacFrom("hmacSecret"));
+});
+
+on("saveSettingsHmac", async (el) => {
+  if (!isOwner()) return;
+  await withBusy(el as HTMLButtonElement, "Saving…", () => saveHmacFrom("settingsHmac"));
 });
 
 on("clearHmacBtn", async (el) => {
@@ -144,7 +162,16 @@ on("clearHmacBtn", async (el) => {
   await withBusy(el as HTMLButtonElement, "Revoking…", async () => {
     await removeKey("hmac-secret");
     await refreshHmacStatus();
-    toast("HMAC secret revoked");
+    toast("HMAC secret cleared");
+  });
+});
+
+on("clearSettingsHmac", async (el) => {
+  if (!isOwner()) return;
+  await withBusy(el as HTMLButtonElement, "Revoking…", async () => {
+    await removeKey("hmac-secret");
+    await refreshHmacStatus();
+    toast("HMAC secret cleared");
   });
 });
 
@@ -494,11 +521,17 @@ function buildProviders(): void {
         }
         const defModel = defaultModelFor(id);
         store.set("model." + id, m === defModel ? "" : m);
-        if (value) await saveKey(id, value);
+        let msg = "Model/Voice preference saved.";
+        if (value) {
+          const saved = await saveKey(id, value);
+          msg = saved.persisted
+            ? "Saved securely in device IndexedDB."
+            : "Saved in memory for this session (APK/HTTPS needed for persistent IndexedDB encryption).";
+        }
         key.value = "";
         model.value = modelFor(id);
         await paintKeys();
-        stateMsg.textContent = value ? "Saved securely in device IndexedDB." : "Model/Voice preference saved.";
+        stateMsg.textContent = msg;
         toast(info.name + " saved");
         safe(() => flushOutbox(true));
       }),
@@ -621,10 +654,10 @@ function paint(): void {
   setOrb(locked ? "locked" : "idle");
 
   const online = getMode() !== "offline" && navigator.onLine;
-  const label = locked ? "LOCKDOWN" : !online ? "OFFLINE" : hasKeys ? "AI KEYS" : canCloud() ? "CLOUD" : "NO KEY";
+  const label = locked ? "LOCKDOWN" : !online ? "OFFLINE" : hasKeys ? "AI KEYS" : canCloud() ? "CLOUD" : "LOCAL · IDB";
   const badge = $("netBadge");
   badge.textContent = label;
-  badge.className = "badge " + (locked ? "bad" : label === "AI KEYS" || label === "CLOUD" ? "ok" : "warn");
+  badge.className = "badge " + (locked ? "bad" : label === "OFFLINE" ? "warn" : "ok");
 
   $("personaBadge").textContent = persona === "ethical_hacking" ? "ETHICAL HACK" : "FRIENDLY BEAST";
   $("modeBeast").setAttribute("aria-pressed", String(persona === "friendly_beast"));
@@ -795,8 +828,24 @@ setInterval(() => {
 }, 30000);
 buildProviders();
 renderAgents();
+paint();
+
+if (!$("feed").childElementCount) {
+  const welcome = card(
+    $("feed"),
+    "ALTRON · Local / IndexedDB Ready",
+    "All API keys and tokens are optional at startup. Offline commands, Vault notes, and 37-agent routing work immediately.",
+  );
+  const openSettings = document.createElement("button");
+  openSettings.type = "button";
+  openSettings.textContent = "Optional: Add Keys in SETTINGS";
+  openSettings.style.marginTop = "8px";
+  on(openSettings, () => showTab("settings"));
+  welcome.append(openSettings);
+}
+
 safe(async () => {
-  await paintKeys();
-  await refreshHmacStatus();
-  await flushOutbox();
+  try { await paintKeys(); } catch { /* local fallback */ }
+  try { await refreshHmacStatus(); } catch { /* local fallback */ }
+  try { await flushOutbox(); } catch { /* local fallback */ }
 });
