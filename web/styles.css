@@ -1,0 +1,23 @@
+/* Dark cyber theme; body.minimal switches to a plain dark look */
+:root{--bg:#05080f;--card:#0c1424;--line:#1b3050;--text:#d8ecff;--dim:#7d93b2;--accent:#22d3ee;--bad:#f87171;--ok:#4ade80}
+body.minimal{--bg:#111;--card:#1b1b1b;--line:#333;--text:#eee;--dim:#999;--accent:#bbb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header,nav{display:flex;gap:6px;padding:10px;align-items:center}
+header{border-bottom:1px solid var(--line)}
+header b{letter-spacing:4px;color:var(--accent);margin-right:auto}
+.badge{border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--dim)}
+main{flex:1;overflow:auto;padding:12px}
+section{display:none}section.on{display:block}
+nav{border-top:1px solid var(--line);padding:6px}
+nav button{flex:1;font-size:11px;padding:10px 0}
+button,input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+button{cursor:pointer}button:active{transform:scale(.97)}
+button.on,button.main{border-color:var(--accent);color:var(--accent)}
+input,textarea,select{width:100%}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.card small{display:block;color:var(--dim);margin-bottom:4px}
+h3{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:2px;margin:14px 0 4px}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:8px 14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;z-index:9}
+#toast.show{opacity:1}

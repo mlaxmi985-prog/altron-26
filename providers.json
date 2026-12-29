@@ -1,0 +1,14 @@
+{
+ "providers": {
+  "anthropic": { "name": "Claude Fable 5.2", "model": "claude-fable-5-2", "keyName": "ANTHROPIC_API_KEY", "modelEnv": "ANTHROPIC_MODEL", "host": "api.anthropic.com" },
+  "openai": { "name": "GPT-6.3 Astra", "model": "gpt-6.3-astra", "keyName": "OPENAI_API_KEY", "modelEnv": "OPENAI_MODEL", "host": "api.openai.com" },
+  "gemini": { "name": "Gemini 4 Neon", "model": "gemini-4-neon", "keyName": "GEMINI_API_KEY", "modelEnv": "GEMINI_MODEL", "host": "generativelanguage.googleapis.com" },
+  "deepseek": { "name": "DeepSeek V4.1 Flash", "model": "deepseek-flash", "keyName": "DEEPSEEK_API_KEY", "modelEnv": "DEEPSEEK_MODEL", "host": "api.deepseek.com" }
+ },
+ "chains": {
+  "code": ["anthropic", "openai", "deepseek", "gemini"],
+  "fast": ["gemini", "deepseek", "openai", "anthropic"]
+ },
+ "codeSquads": ["CODE", "SEC"],
+ "codeKeywords": "\\b(code|coding|debug|bug|error|exception|architecture|python|bash|shell|script\\s+(to|for)|linux|kali|vm|vms|virtual machine|cyber|security|hacking|hacker|ctf|pentest|vulnerability|malware|firewall|nmap|wireshark|sql|api|kotlin|java|javascript|typescript|rust|docker|git)\\b"
+}

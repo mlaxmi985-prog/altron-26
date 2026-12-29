@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ALTRON</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<header><b>ALTRON</b><span class="badge" id="squadBadge">CORE</span><span class="badge" id="netBadge">OFFLINE</span></header>
+<main>
+  <!-- CORE: command center -->
+  <section id="core" class="on">
+    <div class="row">
+      <select id="squad"><option value="">Auto squad</option></select>
+      <select id="mode" aria-label="AI mode"><option value="auto">Auto-Route</option><option value="code">Coding/Cyber</option><option value="fast">Multimodal/Fast</option><option value="offline">Offline/Local</option></select>
+    </div>
+    <div id="feed"></div>
+    <div class="row"><input id="cmd" maxlength="4000" placeholder="Command... (try: help)"><button class="main" id="send" style="flex:0 0 70px">Run</button></div>
+  </section>
+  <section id="voice">
+    <h3>Voice</h3>
+    <div class="row"><button class="main" id="mic">Speak a command</button></div>
+    <div class="row"><button id="ttsBtn">Voice reply: Off</button><button id="stopTts">Stop talking</button></div>
+    <div class="card" id="voiceInfo"></div>
+  </section>
+  <section id="control">
+    <h3>Owner lock</h3>
+    <div class="row"><input id="pin" type="password" placeholder="Owner PIN (4+ characters)"><button id="pinBtn" style="flex:0 0 110px">Set PIN</button></div>
+    <h3>Firewall</h3>
+    <div class="row"><button id="lockBtn">Activate lockdown</button><button class="main" id="unlockBtn">Unlock / return control</button></div>
+    <h3>Android background check</h3>
+    <div class="row"><button id="bgBtn">Background check: Off</button></div>
+    <h3>Automation (cloud)</h3>
+    <div class="row"><button data-job="heartbeat">Heartbeat</button><button data-job="health">Health</button><button data-job="repo_sync">Repo check</button></div>
+    <div class="row"><button id="syncBtn">Send queued commands now</button></div>
+  </section>
+  <section id="hud">
+    <h3>Status</h3><div class="card" id="stats"></div>
+    <div class="row"><button id="refresh">Refresh</button></div>
+    <h3>Device</h3><div class="card" id="device">Available in the APK.</div>
+    <h3>Cloud automation logs</h3><div class="card" id="cloudLogs">No data yet.</div>
+    <h3>Device logs</h3><div class="card" id="localLogs"></div>
+  </section>
+  <section id="vault">
+    <h3>Vault</h3>
+    <div class="row"><input id="pass" type="password" placeholder="Passphrase (optional encryption)"><button id="passBtn" style="flex:0 0 90px">Use</button></div>
+    <textarea id="note" rows="3" placeholder="New note"></textarea>
+    <div class="row"><button class="main" id="saveNote">Save</button><button id="exportBtn">Export JSON</button><button id="importBtn">Import</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <div class="row"><button id="cloudSync">Sync with cloud database</button></div>
+    <input id="search" placeholder="Search notes">
+    <div id="notes"></div>
+  </section>
+  <section id="settings">
+    <h3>Cloud</h3>
+    <input id="url" placeholder="https://your-app.onrender.com" inputmode="url">
+    <div class="row"><input id="token" type="password" placeholder="Owner token"></div>
+    <div class="row"><button class="main" id="saveUrl">Save</button><button id="ping">Test API</button></div>
+    <h3>AI provider keys (stay on this phone)</h3>
+    <div id="providerList"></div>
+    <h3>App</h3>
+    <div class="row"><button id="theme">Toggle theme</button><button id="clearCache">Clear cache</button></div>
+    <div class="row"><button id="reset">Reset app (erases everything)</button></div>
+  </section>
+</main>
+<nav>
+  <button data-tab="core" class="on">CORE</button><button data-tab="voice">VOICE</button><button data-tab="control">CONTROL</button>
+  <button data-tab="hud">HUD</button><button data-tab="vault">VAULT</button><button data-tab="settings">SETTINGS</button>
+</nav>
+<div id="toast"></div>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
