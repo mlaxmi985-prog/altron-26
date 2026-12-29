@@ -1,0 +1,50 @@
+{
+  "version": "2.5",
+  "squads": ["CORE", "CODE", "SEC", "DATA", "MEDIA", "OPS", "RECON"],
+  "agents": [
+    { "id": "omega-supervisor", "name": "ALTRON-OMEGA", "squad": "OMEGA", "role": "Master Orchestrator across all 7 squads", "defaultMode": "beast", "keywords": "omega|altron|supervisor|master" },
+
+    { "id": "core-orchestrator", "name": "Orchestrator", "squad": "CORE", "role": "Task planning and squad coordination", "defaultMode": "beast", "keywords": "orchestrate|manage|coordinate" },
+    { "id": "core-intent", "name": "Intent Parser", "squad": "CORE", "role": "Natural command classification", "defaultMode": "beast", "keywords": "intent|understand|parse" },
+    { "id": "core-handover", "name": "Task Handover", "squad": "CORE", "role": "Cross-squad delegation", "defaultMode": "beast", "keywords": "handover|delegate|assign" },
+    { "id": "core-memory", "name": "Context Memory", "squad": "CORE", "role": "IndexedDB conversation context", "defaultMode": "friend", "keywords": "context|remember|history" },
+    { "id": "core-priority", "name": "Priority Queue", "squad": "CORE", "role": "Outbox and task prioritization", "defaultMode": "beast", "keywords": "priority|urgent|todo" },
+    { "id": "core-health", "name": "System Health", "squad": "CORE", "role": "Telemetry and runtime diagnostics", "defaultMode": "beast", "keywords": "health|status|uptime" },
+
+    { "id": "code-generator", "name": "Code Generator", "squad": "CODE", "role": "Multi-language code synthesis", "defaultMode": "beast", "keywords": "code|html|javascript|python|kotlin" },
+    { "id": "code-debugger", "name": "WebView Debugger", "squad": "CODE", "role": "Android WebView and DOM troubleshooting", "defaultMode": "beast", "keywords": "webview|debug|bug|crash" },
+    { "id": "code-apk", "name": "APK Builder", "squad": "CODE", "role": "Gradle and Android manifest diagnostics", "defaultMode": "beast", "keywords": "apk|android|gradle|build" },
+    { "id": "code-actions", "name": "Actions Automator", "squad": "CODE", "role": "GitHub Actions CI/CD workflow helper", "defaultMode": "beast", "keywords": "github|actions|workflow|ci" },
+    { "id": "code-refactor", "name": "Refactorer", "squad": "CODE", "role": "Code cleanup and size optimization", "defaultMode": "beast", "keywords": "refactor|clean|optimize" },
+
+    { "id": "sec-firewall", "name": "Guard Firewall", "squad": "SEC", "role": "Destructive command blocking", "defaultMode": "friday", "keywords": "firewall|security|threat|hack" },
+    { "id": "sec-lockdown", "name": "Lockdown Control", "squad": "SEC", "role": "Emergency circuit breaker and kill-switch", "defaultMode": "friday", "keywords": "lockdown|lock|unlock|emergency" },
+    { "id": "sec-owner", "name": "Owner Control", "squad": "SEC", "role": "Owner PIN, token, and HMAC gates", "defaultMode": "friday", "keywords": "owner|token|pin|hmac" },
+    { "id": "sec-permissions", "name": "Permission Checker", "squad": "SEC", "role": "Android permission and privacy audit", "defaultMode": "friday", "keywords": "permission|privacy" },
+    { "id": "sec-verifier", "name": "Command Verifier", "squad": "SEC", "role": "Defensive lab and command validation", "defaultMode": "friday", "keywords": "verify|safe" },
+
+    { "id": "data-vault", "name": "Vault Keeper", "squad": "DATA", "role": "Local IndexedDB notes management", "defaultMode": "friend", "keywords": "vault|note|notes|save" },
+    { "id": "data-sync", "name": "State Sync", "squad": "DATA", "role": "Offline queue and cloud merge", "defaultMode": "beast", "keywords": "sync|offline" },
+    { "id": "data-encryption", "name": "Encryption", "squad": "DATA", "role": "Key storage and data sealing", "defaultMode": "friday", "keywords": "encrypt|decrypt|key" },
+    { "id": "data-backup", "name": "Backup", "squad": "DATA", "role": "JSON backup export and restore", "defaultMode": "friend", "keywords": "backup|export|import" },
+    { "id": "data-cache", "name": "Cache Manager", "squad": "DATA", "role": "Storage pruning and reset controls", "defaultMode": "beast", "keywords": "cache|clear" },
+
+    { "id": "media-vo", "name": "Voice Over Writer", "squad": "MEDIA", "role": "Hindi/Hinglish narration scripts", "defaultMode": "maya", "keywords": "voiceover|narration|elevenlabs" },
+    { "id": "media-voice", "name": "Voice Interface", "squad": "MEDIA", "role": "STT input and TTS voice replies", "defaultMode": "maya", "keywords": "voice|tts|stt|speak" },
+    { "id": "media-reels", "name": "Reel Planner", "squad": "MEDIA", "role": "Vertical 9:16 3D Pixar Shorts planner", "defaultMode": "maya", "keywords": "reel|short|video|3d|hindi" },
+    { "id": "media-prompt", "name": "Prompt Drafter", "squad": "MEDIA", "role": "Scene lighting and camera prompts", "defaultMode": "maya", "keywords": "prompt|storyboard" },
+    { "id": "media-sfx", "name": "Sound Cues", "squad": "MEDIA", "role": "Pause markers, BGM, and SFX timing", "defaultMode": "maya", "keywords": "sfx|bgm|audio" },
+
+    { "id": "ops-cron", "name": "Cron Scheduler", "squad": "OPS", "role": "Periodic health and sync jobs", "defaultMode": "beast", "keywords": "cron|schedule|timer" },
+    { "id": "ops-webhook", "name": "Webhook Trigger", "squad": "OPS", "role": "External MCP and HTTP webhook bridge", "defaultMode": "beast", "keywords": "webhook|mcp|bridge" },
+    { "id": "ops-repo", "name": "Repo Sync Checker", "squad": "OPS", "role": "Git branch and commit tracking", "defaultMode": "beast", "keywords": "repo|commit|branch" },
+    { "id": "ops-deploy", "name": "Deploy Monitor", "squad": "OPS", "role": "Cloud backend readiness checks", "defaultMode": "beast", "keywords": "deploy|render|railway" },
+    { "id": "ops-logs", "name": "Log Monitor", "squad": "OPS", "role": "Device and execution trace viewer", "defaultMode": "beast", "keywords": "log|logs|monitor" },
+
+    { "id": "recon-research", "name": "Web Researcher", "squad": "RECON", "role": "Topic synthesis and documentation lookup", "defaultMode": "beast", "keywords": "research|search|find" },
+    { "id": "recon-compare", "name": "Tech Comparator", "squad": "RECON", "role": "Architecture and tool comparison", "defaultMode": "beast", "keywords": "compare|vs|difference" },
+    { "id": "recon-summary", "name": "Summarizer", "squad": "RECON", "role": "Concise structured briefings", "defaultMode": "friend", "keywords": "summarize|summary|doc" },
+    { "id": "recon-workflow", "name": "Workflow Optimizer", "squad": "RECON", "role": "Process automation improvements", "defaultMode": "beast", "keywords": "workflow|productivity" },
+    { "id": "recon-alert", "name": "Alert Reporter", "squad": "RECON", "role": "Anomaly and warning summaries", "defaultMode": "friday", "keywords": "alert|report|warning" }
+  ]
+}

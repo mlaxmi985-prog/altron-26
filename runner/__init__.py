@@ -1,1 +1,1 @@
-"""ALTRON-26 runner package."""
+"""ALTRON-25 runner package."""

@@ -1,5 +1,0 @@
-# Listen on this machine only. Secrets come from environment variables:
-#   ALTRON_OWNER_TOKEN  required
-#   ALTRON_WORKER_KEY   optional, base64 of 32 random bytes, enables /seal and /open
-bind = "127.0.0.1:8787"
-max_body_bytes = 65536

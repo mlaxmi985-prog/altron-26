@@ -1,0 +1,65 @@
+{
+  "version": "2.6",
+  "rules": [
+    {
+      "id": "rule-offline-outbox",
+      "name": "Offline Command Auto-Queue",
+      "trigger": "command.send when offline or in NO KEY mode",
+      "action": "Queue unmatched commands in IndexedDB outbox for later sync",
+      "targetPersona": "",
+      "targetAgent": "data-sync",
+      "squad": "DATA",
+      "enabled": true
+    },
+    {
+      "id": "rule-agent-persona-sync",
+      "name": "Agent Persona Auto-Sync",
+      "trigger": "agent.select switches active squad agent",
+      "action": "Switch persona automatically (SEC -> Friday, MEDIA -> Maya, CORE/CODE -> Beast)",
+      "targetPersona": "",
+      "targetAgent": "omega-supervisor",
+      "squad": "CORE",
+      "enabled": true
+    },
+    {
+      "id": "rule-lockdown-mute",
+      "name": "Lockdown Speech & Command Guard",
+      "trigger": "control.lockdown == true",
+      "action": "Stop active speech output and block commands until Owner PIN unlock",
+      "targetPersona": "friday",
+      "targetAgent": "sec-lockdown",
+      "squad": "SEC",
+      "enabled": true
+    },
+    {
+      "id": "rule-cyber-lab-banner",
+      "name": "Ethical Cyber Scope Guard",
+      "trigger": "persona == friday (tactical defensive mode)",
+      "action": "Show CORE Defensive Cyber shortcut with External Lab / Termux Only label",
+      "targetPersona": "friday",
+      "targetAgent": "sec-firewall",
+      "squad": "SEC",
+      "enabled": true
+    },
+    {
+      "id": "rule-vault-auto-note",
+      "name": "Prefix Note Auto-Capture",
+      "trigger": "command starts with note: or remember:",
+      "action": "Write directly to IndexedDB Vault without calling remote providers",
+      "targetPersona": "friend",
+      "targetAgent": "data-vault",
+      "squad": "DATA",
+      "enabled": true
+    },
+    {
+      "id": "rule-no-key-fallback",
+      "name": "Zero-Key Local Fallback",
+      "trigger": "API keys empty at startup or dispatch",
+      "action": "Keep CORE, VOICE, HUD, CONTROL, AUTO, VAULT, AGENTS, and CYBER functional offline",
+      "targetPersona": "beast",
+      "targetAgent": "core-health",
+      "squad": "OPS",
+      "enabled": true
+    }
+  ]
+}

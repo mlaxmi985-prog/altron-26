@@ -1,0 +1,2670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ALTRON 26</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #05080f;
+    --surface: #091120;
+    --card: #0d182d;
+    --line: #1d355b;
+    --text: #e2f0ff;
+    --dim: #8aa3c4;
+    --accent: #22d3ee;
+    --accent-soft: rgb(34 211 238 / 0.14);
+    --ok: #4ade80;
+    --bad: #f87171;
+    --bad-soft: rgb(248 113 113 / 0.14);
+    --warn: #fbbf24;
+    accent-color: var(--accent);
+  }
+  body.lockdown {
+    --line: #7f1d1d;
+    --accent: #f87171;
+    --accent-soft: var(--bad-soft);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, sans-serif;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  :where(button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 {
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-right: auto;
+  }
+  .badge {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .badge.ok { border-color: var(--ok); color: var(--ok); }
+  .badge.bad { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+  .badge.warn { border-color: var(--warn); color: var(--warn); }
+  .modules {
+    display: flex;
+    gap: 6px;
+    padding: 8px 10px 4px;
+    background: var(--surface);
+  }
+  .mod-btn {
+    flex: 1;
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--dim);
+  }
+  .mod-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  nav.tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scroll-snap-type: inline proximity;
+    padding: 6px 8px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs button[role="tab"] {
+    position: relative;
+    flex: none;
+    scroll-snap-align: start;
+    min-height: 42px;
+    min-width: 72px;
+    padding: 8px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--dim);
+    cursor: pointer;
+  }
+  nav.tabs button[role="tab"][aria-selected="true"] {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  nav.tabs button[role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 10px 2px;
+    border-block-end: 3px solid var(--accent);
+  }
+  main { flex: 1; overflow-y: auto; padding: 12px; }
+  [hidden] { display: none !important; }
+  section[role="tabpanel"][hidden] { display: none; }
+  .cyber-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .cyber-card h3 { font-size: 13px; color: var(--accent); margin-bottom: 6px; letter-spacing: 0.4px; }
+  .cyber-notice { border-color: var(--warn); background: rgb(251 191 36 / 0.08); }
+  .cyber-out {
+    margin-top: 8px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .chk-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgb(29 53 91 / 0.45);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .chk-row:last-child { border-bottom: 0; }
+  .chk-row input[type="checkbox"] { margin-top: 2px; flex: none; width: 16px; height: 16px; }
+  .cyber-lbl { display: block; font-size: 11px; color: var(--dim); margin: 6px 0 4px; font-weight: 600; }
+  .cyber-ta {
+    width: 100%;
+    min-height: 76px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    resize: vertical;
+  }
+  .cyber-in {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .orb-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .orb {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    flex: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .orb { animation: pulse 2.6s ease-in-out infinite; }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(0.92); opacity: 0.78; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+  .row { display: flex; gap: 8px; margin: 8px 0; align-items: center; }
+  .row > * { flex: 1; }
+  .wrap { flex-wrap: wrap; }
+  .wrap > * { min-width: 92px; }
+  button, input, select, textarea {
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+  textarea, input, select { width: 100%; }
+  button { cursor: pointer; }
+  button:disabled { opacity: 0.55; cursor: wait; }
+  button.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  button.danger { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); font-weight: 600; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 8px 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .card small { display: block; color: var(--dim); margin-bottom: 4px; font-size: 12px; }
+  .banner {
+    background: var(--bad-soft);
+    border: 1px solid var(--bad);
+    color: var(--bad);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .banner[hidden] { display: none; }
+  .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .agent-btn {
+    text-align: left;
+    min-height: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .agent-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+  .agent-btn strong { font-size: 13px; color: var(--text); }
+  .agent-btn span { font-size: 11px; color: var(--dim); }
+  h2 { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: 1.5px; margin: 14px 0 6px; }
+  label { display: block; font-size: 12px; color: var(--dim); margin: 10px 0 4px; font-weight: 600; }
+  #toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 8px 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    font-size: 13px;
+    z-index: 30;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ALTRON 26</h1>
+  <span class="badge" id="squadBadge">OMEGA · ALTRON-OMEGA</span>
+  <span class="badge ok" id="modeBadge">NO KEY · LOCAL</span>
+  <button type="button" id="quickSettings" style="padding:6px 10px;min-height:36px;font-size:12px">Settings</button>
+</header>
+
+<div class="modules" role="group" aria-label="Squad modules A B C">
+  <button type="button" class="mod-btn on" data-mod="A">A · CORE &amp; VOICE</button>
+  <button type="button" class="mod-btn" data-mod="B">B · CONTROL &amp; VAULT</button>
+  <button type="button" class="mod-btn" data-mod="C">C · GUARD &amp; AGENTS</button>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="ALTRON modules">
+  <button type="button" role="tab" id="tab-core" data-tab="core" data-mod="A" aria-selected="true">CORE</button>
+  <button type="button" role="tab" id="tab-voice" data-tab="voice" data-mod="A" aria-selected="false">VOICE</button>
+  <button type="button" role="tab" id="tab-hud" data-tab="hud" data-mod="A" aria-selected="false">HUD</button>
+  <button type="button" role="tab" id="tab-control" data-tab="control" data-mod="B" aria-selected="false">CONTROL</button>
+  <button type="button" role="tab" id="tab-auto" data-tab="auto" data-mod="B" aria-selected="false">AUTO</button>
+  <button type="button" role="tab" id="tab-vault" data-tab="vault" data-mod="B" aria-selected="false">VAULT</button>
+  <button type="button" role="tab" id="tab-agents" data-tab="agents" data-mod="C" aria-selected="false">AGENTS</button>
+  <button type="button" role="tab" id="tab-cyber" data-tab="cyber" data-mod="C" aria-selected="false">CYBER</button>
+  <button type="button" role="tab" id="tab-settings" data-tab="settings" data-mod="B" aria-selected="false">SETTINGS</button>
+</nav>
+
+<main>
+  <div id="lockBanner" class="banner" role="alert" hidden>
+    LOCKDOWN ACTIVE — Command execution is paused. Unlock in CONTROL to resume.
+  </div>
+
+  <!-- CORE -->
+  <section id="panel-core" role="tabpanel" aria-labelledby="tab-core" tabindex="0">
+    <div class="orb-card">
+      <div class="orb" aria-hidden="true"></div>
+      <div style="flex:1;min-width:0">
+        <strong id="hudTitle">ALTRON-OMEGA · Ready</strong>
+        <div id="hudSub" style="font-size:12px;color:var(--dim)">37 agents across 7 squads · IndexedDB local-first</div>
+      </div>
+      <button type="button" class="danger lock-tap" id="coreLockBtn" style="flex:0 0 auto;min-height:36px;padding:6px 10px;font-size:11px">Lockdown</button>
+    </div>
+
+    <div class="row">
+      <select id="persona" aria-label="AI persona">
+        <option value="beast">Beast — High-Energy Execution</option>
+        <option value="friend">Friend — Calm Companion</option>
+        <option value="maya">Maya — Creative &amp; Hindi/Hinglish</option>
+        <option value="friday">Friday — Tactical &amp; Ethical Cyber</option>
+      </select>
+      <select id="squad" aria-label="Target squad">
+        <option value="">Auto Squad</option>
+      </select>
+    </div>
+    <div class="row">
+      <select id="coreAgentSelect" class="agent-select" aria-label="Active agent in CORE"></select>
+    </div>
+    <div id="personaMeta" style="margin-top:6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:12px;color:var(--dim)">
+      Beast · direct · Fast, decisive engineering and command execution
+    </div>
+    <div id="ethicalModeBar" class="row wrap" hidden style="margin-top:8px;padding:8px 10px;border:1px solid #2b4c5e;border-radius:8px;background:rgba(14,35,48,.55);align-items:center;justify-content:space-between;gap:8px">
+      <div style="font-size:12px;line-height:1.35">
+        <strong>Friday · Tactical &amp; Ethical Cyber</strong> · Defensive offline audit &amp; crypto active.
+        <span style="display:inline-block;padding:1px 6px;border:1px solid #d9822b;border-radius:4px;color:#ffb463;font-size:11px;margin-left:4px">External Lab / Termux Only</span>
+      </div>
+      <button type="button" id="openCyberFromCoreBtn">Open Defensive Cyber Tools</button>
+    </div>
+
+    <div id="feed" aria-live="polite"></div>
+
+    <div class="row">
+      <input id="cmd" maxlength="4000" placeholder="Enter command (try: help, status, note: test, agents)…" aria-label="Command input">
+      <button type="button" class="primary" id="send" style="flex:0 0 84px">Send</button>
+    </div>
+  </section>
+
+  <!-- VOICE -->
+  <section id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
+    <h2>Voice Input &amp; Speech Output</h2>
+    <div class="row">
+      <button type="button" class="primary" id="voiceListenBtn">Speak Command</button>
+    </div>
+    <div class="row">
+      <button type="button" id="ttsToggleBtn">Voice Reply: Off</button>
+      <button type="button" id="speakLastBtn">Speak Last</button>
+      <button type="button" class="danger" id="stopAudioBtn">Stop Audio</button>
+    </div>
+    <div class="card" id="voiceStatus">Checking speech capabilities…</div>
+    <h2>Quick Voice Prompts</h2>
+    <div class="row wrap">
+      <button type="button" data-preset="Create a 9:16 3D Hindi Shorts storyboard with Aarav & Sheru.">3D Hindi Short</button>
+      <button type="button" data-preset="Run a defensive security checklist for API input validation.">Defensive Lab</button>
+      <button type="button" data-preset="status">System Status</button>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <section id="panel-hud" role="tabpanel" aria-labelledby="tab-hud" hidden>
+    <h2>Active Agent Routing</h2>
+    <label for="hudAgentSelect">Switch Active Agent (persisted in IndexedDB)</label>
+    <select id="hudAgentSelect" class="agent-select"></select>
+    <h2>System Telemetry</h2>
+    <div class="card" id="hudStats">Loading local telemetry…</div>
+    <div class="row">
+      <button type="button" class="primary" id="refreshHudBtn">Refresh HUD</button>
+      <button type="button" id="clearHistoryBtn">Clear History</button>
+    </div>
+    <h2>Recent Activity Log</h2>
+    <div class="card" id="hudLogs">No events logged yet.</div>
+  </section>
+
+  <!-- CONTROL -->
+  <section id="panel-control" role="tabpanel" aria-labelledby="tab-control" hidden>
+    <h2>Active Agent Override</h2>
+    <label for="controlAgentSelect">Assign Active Agent</label>
+    <select id="controlAgentSelect" class="agent-select"></select>
+
+    <h2>Owner Gate &amp; Master Lock / Unlock</h2>
+    <div id="masterLockState" class="card" style="font-size:12px">Master Lock: UNLOCKED · Local NO KEY mode ready</div>
+    <label for="pinInput">Owner PIN (4+ chars) or ALTRON_OWNER_TOKEN</label>
+    <div class="row">
+      <input id="pinInput" type="password" autocomplete="off" placeholder="PIN or ALTRON_OWNER_TOKEN">
+      <button type="button" id="pinBtn" style="flex:0 0 110px">Set PIN</button>
+    </div>
+    <div class="row">
+      <button type="button" class="danger lock-tap" id="lockBtn">One-Tap Lockdown</button>
+      <button type="button" class="primary" id="unlockBtn">Master Unlock</button>
+    </div>
+
+    <h2>Offline Outbox Queue &amp; Self-Check</h2>
+    <div class="card" id="outboxStatus">Outbox empty.</div>
+    <div class="row">
+      <button type="button" id="flushOutboxBtn">Flush Queue</button>
+      <button type="button" id="clearOutboxBtn">Clear Queue</button>
+      <button type="button" class="primary" id="selfCheckBtn">Self-Check</button>
+    </div>
+
+    <h2>Automation Shortcuts</h2>
+    <div class="row wrap" style="align-items:center;justify-content:space-between">
+      <span id="autoRulesSummary" style="font-size:12px;color:var(--dim)">Rules, triggers &amp; history persisted in IndexedDB</span>
+      <button type="button" class="primary" id="openAutoFromControlBtn">Open Automation Engine</button>
+    </div>
+  </section>
+
+  <!-- AUTOMATION ENGINE -->
+  <section id="panel-auto" role="tabpanel" aria-labelledby="tab-auto" hidden>
+    <h2>Altron Automation Engine</h2>
+    <div class="cyber-card">
+      <div class="row wrap" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong style="font-size:12px;color:var(--accent)">Rules, Triggers &amp; Manual Run Now</strong>
+        <span id="autoRulesCount" class="badge">6/6 active</span>
+      </div>
+      <div id="autoRulesList"></div>
+
+      <label class="cyber-lbl" for="ruleNameIn">Create Automation Rule (IndexedDB)</label>
+      <div class="row wrap" style="gap:6px">
+        <input id="ruleNameIn" class="cyber-in" type="text" placeholder="Rule name (e.g. Security Triage)" style="flex:1 1 140px">
+        <input id="ruleTriggerIn" class="cyber-in" type="text" placeholder="Trigger (e.g. cmd:audit)" style="flex:1 1 140px">
+      </div>
+      <div class="row wrap" style="gap:6px;margin-top:6px">
+        <select id="ruleTargetPersonaIn" aria-label="Target persona" style="flex:1 1 135px">
+          <option value="">Target Persona (Keep Active)</option>
+        </select>
+        <select id="ruleTargetAgentIn" aria-label="Target agent" style="flex:1 1 155px">
+          <option value="">Target Agent (Keep Active)</option>
+        </select>
+      </div>
+      <div class="row wrap" style="gap:6px;margin-top:6px">
+        <input id="ruleActionIn" class="cyber-in" type="text" placeholder="Action (e.g. Switch to Friday + run audit)" style="flex:2 1 180px">
+        <button type="button" class="primary" id="addRuleBtn" style="flex:0 0 auto">Add Rule</button>
+      </div>
+      <label class="chk-row" style="border:0;padding:6px 0 0;font-size:12px">
+        <input type="checkbox" id="ruleEnabledIn" checked> Enable rule immediately on creation
+      </label>
+
+      <div class="row wrap" style="margin-top:10px;justify-content:space-between;align-items:center">
+        <span id="autoHookStateBadge" class="badge">Runner Hook: Off (Settings)</span>
+        <button type="button" id="resetRulesBtn">Reset Defaults</button>
+      </div>
+
+      <div class="row wrap" style="justify-content:space-between;align-items:center;margin-top:10px">
+        <strong style="font-size:11px;color:var(--dim);letter-spacing:.6px;text-transform:uppercase">Execution History (IndexedDB)</strong>
+        <button type="button" id="clearRunsBtn" style="padding:4px 8px;min-height:30px;font-size:11px">Clear Runs</button>
+      </div>
+      <div id="autoRunHistory" class="cyber-out" aria-live="polite">No automation runs recorded yet.</div>
+    </div>
+  </section>
+
+  <!-- VAULT -->
+  <section id="panel-vault" role="tabpanel" aria-labelledby="tab-vault" hidden>
+    <h2>Local IndexedDB Vault</h2>
+    <label for="vaultNoteInput">New Vault Note</label>
+    <textarea id="vaultNoteInput" rows="3" placeholder="Write a note saved locally in IndexedDB…"></textarea>
+    <div class="row">
+      <button type="button" class="primary" id="saveNoteBtn">Save Note</button>
+      <button type="button" id="exportVaultBtn">Export JSON</button>
+      <button type="button" id="importVaultBtn">Import</button>
+      <button type="button" class="danger lock-tap" id="vaultLockBtn" style="flex:0 0 auto">Lockdown</button>
+    </div>
+    <input type="file" id="vaultFile" accept=".json,application/json" hidden>
+    <label for="vaultSearch">Search Notes</label>
+    <input id="vaultSearch" type="search" placeholder="Filter notes…">
+    <div id="vaultList"></div>
+  </section>
+
+  <!-- AGENTS -->
+  <section id="panel-agents" role="tabpanel" aria-labelledby="tab-agents" hidden>
+    <h2>37 Agents Across 7 Squads + OMEGA</h2>
+    <div class="row wrap" id="squadFilters"></div>
+    <div id="roster"></div>
+  </section>
+
+  <!-- CYBER / DEFENSIVE TOOLS -->
+  <section id="panel-cyber" role="tabpanel" aria-labelledby="tab-cyber" hidden>
+    <h2>Defensive Cyber Tools (Offline)</h2>
+
+    <div class="cyber-card cyber-notice">
+      <div class="row wrap" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3 style="margin:0;color:var(--warn)">Execution Boundary Notice</h3>
+        <span class="badge warn">External Lab / Termux Only</span>
+      </div>
+      <p style="font-size:12px;color:var(--text);line-height:1.45">
+        Active network scans (<code>nmap</code>), packet capture, service probing, or VM/Kali actions are restricted to
+        <strong>External Lab / Termux Only</strong> and are never simulated or executed inside this APK.
+        All utilities below perform purely defensive, client-side offline inspection.
+      </p>
+    </div>
+
+    <div class="cyber-card">
+      <h3>1. Security Headers &amp; CORS Checker</h3>
+      <label class="cyber-lbl" for="hdrInput">Paste raw HTTP response headers or server config lines</label>
+      <textarea id="hdrInput" class="cyber-ta" placeholder="Strict-Transport-Security: max-age=31536000; includeSubDomains&#10;Content-Security-Policy: default-src 'self'&#10;Access-Control-Allow-Origin: *"></textarea>
+      <div class="row wrap" style="margin-top:8px">
+        <button type="button" id="hdrAnalyzeBtn">Analyze Headers &amp; CORS</button>
+        <button type="button" id="hdrSampleBtn">Load Sample</button>
+      </div>
+      <div id="hdrOutput" class="cyber-out" aria-live="polite">Paste HTTP headers above to audit CSP, HSTS, X-Frame-Options, Referrer-Policy, and CORS risks offline.</div>
+    </div>
+
+    <div class="cyber-card">
+      <h3>2. SHA-256 / HMAC-SHA256 Checker</h3>
+      <label class="cyber-lbl" for="hmacMsg">Payload / Message (UTF-8)</label>
+      <textarea id="hmacMsg" class="cyber-ta" style="min-height:56px" placeholder="Enter canonical payload or text to hash/sign"></textarea>
+      <label class="cyber-lbl" for="hmacKey">Optional HMAC Secret (leave empty for plain SHA-256)</label>
+      <input id="hmacKey" class="cyber-in" type="text" autocomplete="off" spellcheck="false" placeholder="Optional HMAC key (UTF-8)">
+      <label class="cyber-lbl" for="hmacExpected">Optional Expected Hex Digest (verify match)</label>
+      <input id="hmacExpected" class="cyber-in" type="text" autocomplete="off" spellcheck="false" placeholder="Optional 64-char SHA-256 / HMAC hex">
+      <div class="row wrap" style="margin-top:8px">
+        <button type="button" id="hmacRunBtn">Compute / Verify</button>
+        <button type="button" id="hmacClearBtn">Clear</button>
+      </div>
+      <div id="hmacOutput" class="cyber-out" aria-live="polite">Ready (uses Web Crypto API with pure-JS SHA-256 fallback).</div>
+    </div>
+
+    <div class="cyber-card">
+      <h3>3. JWT Claims Inspector (Offline Decode)</h3>
+      <label class="cyber-lbl" for="jwtInput">Paste JWT (header.payload.signature) — decoded locally without verifying remote keys</label>
+      <textarea id="jwtInput" class="cyber-ta" style="min-height:56px" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+      <div class="row wrap" style="margin-top:8px">
+        <button type="button" id="jwtInspectBtn">Inspect Claims</button>
+        <button type="button" id="jwtSampleBtn">Load Test JWT</button>
+      </div>
+      <div id="jwtOutput" class="cyber-out" aria-live="polite">Decodes header &amp; payload claims offline and checks exp, nbf, iat, and alg:none hazards.</div>
+    </div>
+
+    <div class="cyber-card">
+      <div class="row wrap" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3 style="margin:0">4. Defensive API Checklist</h3>
+        <span id="cyberCheckCount" class="badge">0/8 verified</span>
+      </div>
+      <div id="cyberChecklist"></div>
+      <div class="row wrap" style="margin-top:8px">
+        <button type="button" id="cyberResetBtn">Reset Checklist</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+    <div class="card">
+      <small>Optional Keys · IndexedDB / Local-First</small>
+      All keys are optional. Leave them empty to run completely offline with local routing, Vault notes, and IndexedDB persistence.
+    </div>
+    <form id="settingsForm">
+      <label for="k_gemini">GEMINI_API_KEY (Optional)</label>
+      <input id="k_gemini" type="password" autocomplete="off" placeholder="AIza...">
+
+      <label for="k_openai">OPENAI_API_KEY (Optional)</label>
+      <input id="k_openai" type="password" autocomplete="off" placeholder="sk-...">
+
+      <label for="k_anthropic">ANTHROPIC_API_KEY (Optional)</label>
+      <input id="k_anthropic" type="password" autocomplete="off" placeholder="sk-ant-...">
+
+      <label for="k_elevenlabs">ELEVENLABS_API_KEY (Optional)</label>
+      <input id="k_elevenlabs" type="password" autocomplete="off" placeholder="Optional voice synthesis key">
+
+      <label for="k_owner">ALTRON_OWNER_TOKEN (Optional)</label>
+      <input id="k_owner" type="password" autocomplete="off" placeholder="Optional backend token">
+
+      <label for="k_hmac">ALTRON_HMAC_SECRET (Optional)</label>
+      <input id="k_hmac" type="password" autocomplete="off" placeholder="Optional HMAC secret">
+
+      <label for="k_url">Backend URL (Optional)</label>
+      <input id="k_url" type="url" autocomplete="off" placeholder="https://your-runner.onrender.com">
+
+      <label class="chk-row" style="border:0;margin-top:8px">
+        <input id="k_runnerHook" type="checkbox">
+        <span>Enable optional <code>executor_api.py</code> Automation Runner hook (when online)</span>
+      </label>
+
+      <div class="row" style="margin-top:12px">
+        <button type="submit" class="primary" id="saveSettingsBtn">Save Keys</button>
+        <button type="button" id="testSettingsBtn">Test Status</button>
+        <button type="button" class="danger" id="clearSettingsBtn">Clear Keys</button>
+      </div>
+    </form>
+    <div class="card" id="settingsState">Using local IndexedDB mode.</div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const SQUADS = ["CORE", "CODE", "SEC", "DATA", "MEDIA", "OPS", "RECON"];
+  const FALLBACK_AGENTS = [
+    { id: "omega-supervisor", name: "ALTRON-OMEGA", squad: "OMEGA", role: "Master Orchestrator across all 7 squads", defaultMode: "beast", keywords: "omega|altron|supervisor|master" },
+    { id: "core-orchestrator", name: "Orchestrator", squad: "CORE", role: "Task planning and squad coordination", defaultMode: "beast", keywords: "orchestrate|manage|coordinate" },
+    { id: "core-intent", name: "Intent Parser", squad: "CORE", role: "Natural command classification", defaultMode: "beast", keywords: "intent|understand|parse" },
+    { id: "core-handover", name: "Task Handover", squad: "CORE", role: "Cross-squad delegation", defaultMode: "beast", keywords: "handover|delegate|assign" },
+    { id: "core-memory", name: "Context Memory", squad: "CORE", role: "IndexedDB conversation context", defaultMode: "friend", keywords: "context|remember|history" },
+    { id: "core-priority", name: "Priority Queue", squad: "CORE", role: "Outbox and task prioritization", defaultMode: "beast", keywords: "priority|urgent|todo" },
+    { id: "core-health", name: "System Health", squad: "CORE", role: "Telemetry and runtime diagnostics", defaultMode: "beast", keywords: "health|status|uptime" },
+    { id: "code-generator", name: "Code Generator", squad: "CODE", role: "Multi-language code synthesis", defaultMode: "beast", keywords: "code|html|javascript|python|kotlin" },
+    { id: "code-debugger", name: "WebView Debugger", squad: "CODE", role: "Android WebView and DOM troubleshooting", defaultMode: "beast", keywords: "webview|debug|bug|crash" },
+    { id: "code-apk", name: "APK Builder", squad: "CODE", role: "Gradle and Android manifest diagnostics", defaultMode: "beast", keywords: "apk|android|gradle|build" },
+    { id: "code-actions", name: "Actions Automator", squad: "CODE", role: "GitHub Actions CI/CD workflow helper", defaultMode: "beast", keywords: "github|actions|workflow|ci" },
+    { id: "code-refactor", name: "Refactorer", squad: "CODE", role: "Code cleanup and size optimization", defaultMode: "beast", keywords: "refactor|clean|optimize" },
+    { id: "sec-firewall", name: "Guard Firewall", squad: "SEC", role: "Destructive command blocking", defaultMode: "friday", keywords: "firewall|security|threat|hack" },
+    { id: "sec-lockdown", name: "Lockdown Control", squad: "SEC", role: "Emergency circuit breaker and kill-switch", defaultMode: "friday", keywords: "lockdown|lock|unlock|emergency" },
+    { id: "sec-owner", name: "Owner Control", squad: "SEC", role: "Owner PIN, token, and HMAC gates", defaultMode: "friday", keywords: "owner|token|pin|hmac" },
+    { id: "sec-permissions", name: "Permission Checker", squad: "SEC", role: "Android permission and privacy audit", defaultMode: "friday", keywords: "permission|privacy" },
+    { id: "sec-verifier", name: "Command Verifier", squad: "SEC", role: "Defensive lab and command validation", defaultMode: "friday", keywords: "verify|safe" },
+    { id: "data-vault", name: "Vault Keeper", squad: "DATA", role: "Local IndexedDB notes management", defaultMode: "friend", keywords: "vault|note|notes|save" },
+    { id: "data-sync", name: "State Sync", squad: "DATA", role: "Offline queue and cloud merge", defaultMode: "beast", keywords: "sync|offline" },
+    { id: "data-encryption", name: "Encryption", squad: "DATA", role: "Key storage and data sealing", defaultMode: "friday", keywords: "encrypt|decrypt|key" },
+    { id: "data-backup", name: "Backup", squad: "DATA", role: "JSON backup export and restore", defaultMode: "friend", keywords: "backup|export|import" },
+    { id: "data-cache", name: "Cache Manager", squad: "DATA", role: "Storage pruning and reset controls", defaultMode: "beast", keywords: "cache|clear" },
+    { id: "media-vo", name: "Voice Over Writer", squad: "MEDIA", role: "Hindi/Hinglish narration scripts", defaultMode: "maya", keywords: "voiceover|narration|elevenlabs" },
+    { id: "media-voice", name: "Voice Interface", squad: "MEDIA", role: "STT input and TTS voice replies", defaultMode: "maya", keywords: "voice|tts|stt|speak" },
+    { id: "media-reels", name: "Reel Planner", squad: "MEDIA", role: "Vertical 9:16 3D Pixar Shorts planner", defaultMode: "maya", keywords: "reel|short|video|3d|hindi" },
+    { id: "media-prompt", name: "Prompt Drafter", squad: "MEDIA", role: "Scene lighting and camera prompts", defaultMode: "maya", keywords: "prompt|storyboard" },
+    { id: "media-sfx", name: "Sound Cues", squad: "MEDIA", role: "Pause markers, BGM, and SFX timing", defaultMode: "maya", keywords: "sfx|bgm|audio" },
+    { id: "ops-cron", name: "Cron Scheduler", squad: "OPS", role: "Periodic health and sync jobs", defaultMode: "beast", keywords: "cron|schedule|timer" },
+    { id: "ops-webhook", name: "Webhook Trigger", squad: "OPS", role: "External MCP and HTTP webhook bridge", defaultMode: "beast", keywords: "webhook|mcp|bridge" },
+    { id: "ops-repo", name: "Repo Sync Checker", squad: "OPS", role: "Git branch and commit tracking", defaultMode: "beast", keywords: "repo|commit|branch" },
+    { id: "ops-deploy", name: "Deploy Monitor", squad: "OPS", role: "Cloud backend readiness checks", defaultMode: "beast", keywords: "deploy|render|railway" },
+    { id: "ops-logs", name: "Log Monitor", squad: "OPS", role: "Device and execution trace viewer", defaultMode: "beast", keywords: "log|logs|monitor" },
+    { id: "recon-research", name: "Web Researcher", squad: "RECON", role: "Topic synthesis and documentation lookup", defaultMode: "beast", keywords: "research|search|find" },
+    { id: "recon-compare", name: "Tech Comparator", squad: "RECON", role: "Architecture and tool comparison", defaultMode: "beast", keywords: "compare|vs|difference" },
+    { id: "recon-summary", name: "Summarizer", squad: "RECON", role: "Concise structured briefings", defaultMode: "friend", keywords: "summarize|summary|doc" },
+    { id: "recon-workflow", name: "Workflow Optimizer", squad: "RECON", role: "Process automation improvements", defaultMode: "beast", keywords: "workflow|productivity" },
+    { id: "recon-alert", name: "Alert Reporter", squad: "RECON", role: "Anomaly and warning summaries", defaultMode: "friday", keywords: "alert|report|warning" }
+  ];
+
+  const FALLBACK_PERSONAS = [
+    { id: "beast", name: "Beast", badge: "EXEC · BEAST", label: "Beast — High-Energy Execution", role: "Fast, decisive engineering and command execution", tone: "direct", defensiveLab: false, voiceRate: 1.06, systemPrompt: "You are ALTRON in Beast mode: high-energy, direct, focused on shipping clean technical answers without fluff.", offlineTemplate: "[{badge} · {squad}/{agent}]\nTarget: \"{cmd}\"\nAction Plan: 1) Routed locally offline ({storage}) 2) {queueNote} 3) Add optional keys in SETTINGS when ready for live LLM execution.", legacyAliases: ["friendly_beast"] },
+    { id: "friend", name: "Friend", badge: "ALLY · FRIEND", label: "Friend — Calm Companion", role: "Warm, supportive everyday planning and reflection", tone: "warm", defensiveLab: false, voiceRate: 0.96, systemPrompt: "You are ALTRON in Friend mode: calm, encouraging, conversational, and practical for daily notes and clarity.", offlineTemplate: "[{badge} · {squad}/{agent}]\nGot it! Saved calm local context for \"{cmd}\". {queueNote} Everything stays private offline in {storage}.", legacyAliases: [] },
+    { id: "maya", name: "Maya", badge: "STUDIO · MAYA", label: "Maya — Creative & Hindi/Hinglish", role: "3D Shorts storytelling, voiceover cues, and Hinglish creative flow", tone: "creative", defensiveLab: false, voiceRate: 1.0, systemPrompt: "You are ALTRON in Maya mode: expressive creative partner crafting visual prompts, 9:16 Reels concepts, and natural Hindi/Hinglish phrasing.", offlineTemplate: "[{badge} · {squad}/{agent}]\nReady hai! Prompt brief noted: \"{cmd}\". Tip: 9:16 hook + tight VO pacing ke saath polish karo. ({queueNote})", legacyAliases: [] },
+    { id: "friday", name: "Friday", badge: "CYBER · FRIDAY", label: "Friday — Tactical & Ethical Cyber", role: "Defensive security audit, header/JWT triage, and guardrail ops", tone: "tactical", defensiveLab: true, voiceRate: 1.02, systemPrompt: "You are ALTRON in Friday mode: calm tactical operator prioritizing defensive security checklists, crypto verification, and External Lab / Termux boundaries.", offlineTemplate: "[{badge} · {squad}/{agent}]\nDefensive trace logged: \"{cmd}\". Storage: {storage}. Open CYBER tab for Headers/CORS, HMAC, JWT & API checklist (External Lab / Termux Only for active scans). {queueNote}", legacyAliases: ["ethical_hacking"] }
+  ];
+
+  const DEFAULT_AUTOMATION_RULES = [
+    { id: "rule-offline-outbox", name: "Offline Command Auto-Queue", trigger: "command.send when offline or in NO KEY mode", action: "Queue unmatched commands in IndexedDB outbox for later sync", targetPersona: "", targetAgent: "data-sync", squad: "DATA", enabled: true },
+    { id: "rule-agent-persona-sync", name: "Agent Persona Auto-Sync", trigger: "agent.select switches active squad agent", action: "Switch persona automatically (SEC -> Friday, MEDIA -> Maya, CORE/CODE -> Beast)", targetPersona: "", targetAgent: "omega-supervisor", squad: "CORE", enabled: true },
+    { id: "rule-lockdown-mute", name: "Lockdown Speech & Command Guard", trigger: "control.lockdown == true", action: "Stop active speech output and block commands until Owner PIN unlock", targetPersona: "friday", targetAgent: "sec-lockdown", squad: "SEC", enabled: true },
+    { id: "rule-cyber-lab-banner", name: "Ethical Cyber Scope Guard", trigger: "persona == friday (tactical defensive mode)", action: "Show CORE Defensive Cyber shortcut with External Lab / Termux Only label", targetPersona: "friday", targetAgent: "sec-firewall", squad: "SEC", enabled: true },
+    { id: "rule-vault-auto-note", name: "Prefix Note Auto-Capture", trigger: "command starts with note: or remember:", action: "Write directly to IndexedDB Vault without calling remote providers", targetPersona: "friend", targetAgent: "data-vault", squad: "DATA", enabled: true },
+    { id: "rule-no-key-fallback", name: "Zero-Key Local Fallback", trigger: "API keys empty at startup or dispatch", action: "Keep CORE, VOICE, HUD, CONTROL, AUTO, VAULT, AGENTS, and CYBER functional offline", targetPersona: "beast", targetAgent: "core-health", squad: "OPS", enabled: true }
+  ];
+
+  const KEY_IDS = ["gemini", "openai", "anthropic", "elevenlabs", "owner", "hmac", "url"];
+  const STORES = ["kv", "notes", "history", "outbox", "logs", "autoRuns"];
+  const ram = Object.fromEntries(STORES.map((s) => [s, new Map()]));
+  const $ = (id) => document.getElementById(id);
+
+  let squadsList = [...SQUADS];
+  let agentsList = [...FALLBACK_AGENTS];
+  let agentsSource = "inline";
+  let personasList = [...FALLBACK_PERSONAS];
+  let personasSource = "inline";
+  let rulesList = DEFAULT_AUTOMATION_RULES.map((r) => ({ ...r }));
+  let customRules = [];
+  let rulesSource = "inline";
+  let ruleOverrides = {};
+  let dbPromise = null;
+  let storageBackend = "Memory";
+  let toastTimer = 0;
+  let pinVerified = false;
+  let activeFilter = "ALL";
+  let selectedAgent = null; // full agent object { id, name, squad, role, defaultMode }
+  let lastReply = "";
+
+  function resolvePersonaId(raw) {
+    const val = String(raw || "").trim().toLowerCase();
+    const hit = personasList.find(
+      (p) => p.id === val || p.name.toLowerCase() === val || (Array.isArray(p.legacyAliases) && p.legacyAliases.includes(val))
+    );
+    return hit ? hit.id : (personasList[0]?.id || "beast");
+  }
+
+  function getPersonaObj(idOrRaw) {
+    const id = resolvePersonaId(idOrRaw !== undefined ? idOrRaw : $("persona")?.value);
+    return personasList.find((p) => p.id === id) || FALLBACK_PERSONAS[0];
+  }
+
+  function updatePersonaMeta(idOrRaw) {
+    const el = $("personaMeta");
+    if (!el) return;
+    const p = getPersonaObj(idOrRaw);
+    el.textContent = `[${p.badge || p.name.toUpperCase()}] ${p.name} · ${p.tone} (${p.voiceRate || 1.0}x TTS) · ${p.role}`;
+  }
+
+  function allRules() {
+    return [...rulesList, ...customRules];
+  }
+
+  function ruleEnabled(ruleId) {
+    const r = allRules().find((x) => x.id === ruleId);
+    return r ? r.enabled !== false : true;
+  }
+
+  function isRunnerHookEnabled() {
+    return !!($("k_runnerHook")?.checked ?? lsGet("key.runnerHook", false));
+  }
+
+  function updateHookStateBadge() {
+    const on = isRunnerHookEnabled();
+    const badge = $("autoHookStateBadge");
+    if (badge) {
+      badge.textContent = on ? "Runner Hook: Active (Settings)" : "Runner Hook: Off (Settings)";
+      badge.className = "badge " + (on ? "ok" : "");
+    }
+    const list = allRules();
+    const active = list.filter((r) => r.enabled !== false).length;
+    const sum = $("autoRulesSummary");
+    if (sum) sum.textContent = `${active}/${list.length} active · Hook ${on ? "ON" : "OFF"}`;
+  }
+
+  function populatePersonaSelect() {
+    const sel = $("persona");
+    if (sel) {
+      const prev = resolvePersonaId(sel.value || lsGet("persona", "beast"));
+      sel.textContent = "";
+      for (const p of personasList) {
+        sel.add(new Option(p.label || p.name, p.id));
+      }
+      sel.value = resolvePersonaId(prev);
+      updatePersonaMeta(sel.value);
+    }
+    const targetSel = $("ruleTargetPersonaIn");
+    if (targetSel) {
+      const prevT = targetSel.value;
+      targetSel.length = 1;
+      for (const p of personasList) targetSel.add(new Option(`${p.name} (${p.badge || p.tone})`, p.id));
+      targetSel.value = prevT;
+    }
+  }
+
+  async function loadPersonasJson() {
+    try {
+      const res = await fetch("./personas.json");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.personas) && data.personas.length >= 4) {
+        personasList = data.personas;
+        personasSource = "personas.json";
+      }
+    } catch {
+      personasSource = "inline fallback";
+    }
+  }
+
+  function updateAutoRulesBadge() {
+    const badge = $("autoRulesCount");
+    const list = allRules();
+    const active = list.filter((r) => r.enabled !== false).length;
+    if (badge) {
+      badge.textContent = `${active}/${list.length} active`;
+      badge.classList.toggle("ok", active > 0);
+    }
+    updateHookStateBadge();
+  }
+
+  async function renderAutomationRuns() {
+    const box = $("autoRunHistory");
+    if (!box) return;
+    const runs = (await dbAll("autoRuns")).slice(-12).reverse();
+    if (!runs.length) {
+      box.textContent = "No automation runs recorded yet.";
+      return;
+    }
+    box.textContent = runs
+      .map((r) => `${new Date(r.time).toLocaleTimeString()} · [${r.channel || "LOCAL"}] ${r.name} (${r.trigger}) -> ${r.outcome}`)
+      .join("\n");
+  }
+
+  async function recordAutomationRun(ruleId, name, trigger, outcome, channel = "LOCAL") {
+    await dbPut("autoRuns", { id: uid(), time: Date.now(), ruleId, name, trigger, outcome, channel });
+    const all = await dbAll("autoRuns");
+    for (const old of all.slice(0, Math.max(0, all.length - 25))) await dbDel("autoRuns", old.id);
+    await renderAutomationRuns();
+  }
+
+  async function executeAutomationRule(rule, sourceEvent = "manual") {
+    if (!rule) return "Rule not found";
+    if (rule.enabled === false) {
+      await recordAutomationRun(rule.id, rule.name, sourceEvent, "SKIPPED (disabled)", "LOCAL");
+      return "Rule is disabled";
+    }
+
+    if (rule.targetAgent) {
+      await selectAgentById(rule.targetAgent, { jumpToCore: false, notify: false, syncPersona: !rule.targetPersona });
+    }
+    if (rule.targetPersona) {
+      const pid = resolvePersonaId(rule.targetPersona);
+      if ($("persona")) $("persona").value = pid;
+      lsSet("persona", pid);
+      await saveSetting("persona", pid);
+      updatePersonaMeta(pid);
+      syncEthicalBar();
+    }
+
+    const targetBits = [
+      rule.targetPersona ? getPersonaObj(rule.targetPersona).name : "",
+      rule.targetAgent || ""
+    ].filter(Boolean).join("/");
+    let outcome = `LOCAL executed${targetBits ? ` [${targetBits}]` : ""}: ${rule.action}`;
+    let channel = "LOCAL";
+
+    if (rule.id === "rule-lockdown-mute" && sourceEvent === "manual") {
+      await setLocked(true);
+      outcome = "Activated Lockdown guard";
+    } else if (rule.id === "rule-cyber-lab-banner" && sourceEvent === "manual") {
+      $("persona").value = "friday";
+      lsSet("persona", "friday");
+      await saveSetting("persona", "friday");
+      updatePersonaMeta("friday");
+      syncEthicalBar();
+      outcome = "Switched to Friday Tactical mode";
+    } else if (rule.id === "rule-offline-outbox" && sourceEvent === "manual") {
+      await renderOutbox();
+      const q = await dbAll("outbox");
+      outcome = `Verified outbox queue (${q.length} item(s))`;
+    }
+
+    if (isRunnerHookEnabled() && navigator.onLine) {
+      try {
+        const cfg = await loadSettings();
+        if (cfg.url) {
+          const headers = { "Content-Type": "application/json" };
+          if (cfg.owner) headers["X-Altron-Token"] = cfg.owner;
+          if (cfg.hmac && typeof computeSha256OrHmac === "function") {
+            const sig = await computeSha256OrHmac(`${rule.id}:${sourceEvent}`, cfg.hmac, "");
+            headers["X-Altron-Signature"] = "sha256=" + sig.hex;
+          }
+          const res = await fetch(cfg.url.replace(/\/+$/, "") + "/automation/run", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              rule_id: rule.id,
+              name: rule.name,
+              trigger: sourceEvent,
+              action: rule.action,
+              target_persona: rule.targetPersona || "",
+              target_agent: rule.targetAgent || ""
+            })
+          });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            channel = "RUNNER";
+            outcome = data.status ? `Runner ${data.status}: ${rule.action}` : `Runner OK (HTTP ${res.status})`;
+          } else {
+            outcome += ` · Runner HTTP ${res.status}`;
+          }
+        }
+      } catch {
+        outcome += " · Runner unreachable (kept local)";
+      }
+    }
+
+    await recordAutomationRun(rule.id, rule.name, sourceEvent, outcome, channel);
+    await addLog(`AutoRun [${channel}] ${rule.id}: ${outcome}`);
+    return outcome;
+  }
+
+  function renderAutomationRules() {
+    const box = $("autoRulesList");
+    if (!box) return;
+    box.textContent = "";
+    for (const rule of allRules()) {
+      const row = document.createElement("div");
+      row.className = "chk-row";
+      row.style.justifyContent = "space-between";
+      row.style.alignItems = "center";
+
+      const lbl = document.createElement("label");
+      lbl.style.display = "flex";
+      lbl.style.alignItems = "flex-start";
+      lbl.style.gap = "8px";
+      lbl.style.flex = "1";
+      lbl.style.margin = "0";
+      lbl.style.cursor = "pointer";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = rule.enabled !== false;
+      cb.addEventListener("change", async () => {
+        rule.enabled = cb.checked;
+        ruleOverrides[rule.id] = rule.enabled;
+        await dbPut("kv", { id: "automationRules", time: Date.now(), value: ruleOverrides });
+        lsSet("automationRules", ruleOverrides);
+        if (rule.custom) {
+          await dbPut("kv", { id: "customAutomationRules", time: Date.now(), value: customRules });
+          lsSet("customAutomationRules", customRules);
+        }
+        updateAutoRulesBadge();
+        syncEthicalBar();
+        await addLog(`Rule ${rule.id} -> ${rule.enabled ? "ON" : "OFF"}`);
+      });
+
+      const targetTag = [rule.targetPersona, rule.targetAgent].filter(Boolean).join("/");
+      const txt = document.createElement("span");
+      txt.textContent = `[${rule.squad || "CUSTOM"}${targetTag ? ` -> ${targetTag}` : ""}] ${rule.name} — ${rule.trigger} -> ${rule.action}`;
+      lbl.append(cb, txt);
+
+      const btns = document.createElement("div");
+      btns.style.display = "flex";
+      btns.style.gap = "4px";
+      btns.style.flex = "none";
+
+      const runBtn = document.createElement("button");
+      runBtn.type = "button";
+      runBtn.textContent = "Run Now";
+      runBtn.style.minHeight = "30px";
+      runBtn.style.padding = "4px 8px";
+      runBtn.style.fontSize = "11px";
+      runBtn.addEventListener("click", async () => {
+        const res = await executeAutomationRule(rule, "manual");
+        toast(res);
+      });
+      btns.appendChild(runBtn);
+
+      if (rule.custom) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "Del";
+        delBtn.style.minHeight = "30px";
+        delBtn.style.padding = "4px 8px";
+        delBtn.style.fontSize = "11px";
+        delBtn.addEventListener("click", async () => {
+          customRules = customRules.filter((c) => c.id !== rule.id);
+          await dbPut("kv", { id: "customAutomationRules", time: Date.now(), value: customRules });
+          lsSet("customAutomationRules", customRules);
+          renderAutomationRules();
+          toast("Custom rule removed");
+        });
+        btns.appendChild(delBtn);
+      }
+
+      row.append(lbl, btns);
+      box.appendChild(row);
+    }
+    updateAutoRulesBadge();
+  }
+
+  async function loadAutomationRules() {
+    try {
+      const res = await fetch("./automation_rules.json");
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.rules) && data.rules.length) {
+          rulesList = data.rules.map((r) => ({ ...r }));
+          rulesSource = "automation_rules.json";
+        }
+      }
+    } catch {
+      rulesSource = "inline fallback";
+    }
+    try {
+      const rows = await dbAll("kv");
+      const row = rows.find((r) => r.id === "automationRules");
+      if (row && row.value && typeof row.value === "object") {
+        ruleOverrides = row.value;
+      } else {
+        const raw = lsGet("automationRules", null);
+        if (raw && typeof raw === "object") ruleOverrides = raw;
+      }
+      const custRow = rows.find((r) => r.id === "customAutomationRules");
+      const custRaw = custRow?.value || lsGet("customAutomationRules", []);
+      if (Array.isArray(custRaw)) customRules = custRaw;
+      const hookRow = rows.find((r) => r.id === "runnerHook");
+      const hookOn = hookRow ? !!hookRow.value : !!lsGet("key.runnerHook", false);
+      if ($("k_runnerHook")) $("k_runnerHook").checked = hookOn;
+    } catch {
+      ruleOverrides = {};
+    }
+    for (const r of allRules()) {
+      if (Object.prototype.hasOwnProperty.call(ruleOverrides, r.id)) {
+        r.enabled = !!ruleOverrides[r.id];
+      }
+    }
+    renderAutomationRules();
+    await renderAutomationRuns();
+  }
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function lsGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem("altron25." + key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
+  function lsSet(key, value) {
+    try {
+      localStorage.setItem("altron25." + key, JSON.stringify(value));
+      if (storageBackend === "Memory") storageBackend = "localStorage";
+    } catch {}
+  }
+
+  function openDb() {
+    if (typeof indexedDB === "undefined") return Promise.resolve(null);
+    if (!dbPromise) {
+      dbPromise = new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(null), 1200);
+        try {
+          const req = indexedDB.open("altron25_v2", 2);
+          req.onupgradeneeded = () => {
+            for (const s of STORES) {
+              if (!req.result.objectStoreNames.contains(s)) {
+                req.result.createObjectStore(s, { keyPath: "id" });
+              }
+            }
+          };
+          req.onsuccess = () => {
+            clearTimeout(timer);
+            storageBackend = "IndexedDB";
+            resolve(req.result);
+          };
+          req.onerror = () => { clearTimeout(timer); resolve(null); };
+        } catch {
+          clearTimeout(timer);
+          resolve(null);
+        }
+      });
+    }
+    return dbPromise;
+  }
+
+  async function dbPut(storeName, item) {
+    ram[storeName].set(item.id, item);
+    if (storeName !== "kv") lsSet("store." + storeName, [...ram[storeName].values()]);
+    try {
+      const db = await openDb();
+      if (!db) return;
+      await new Promise((resolve) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(item);
+        tx.oncomplete = tx.onerror = () => resolve();
+      });
+    } catch {}
+  }
+
+  async function dbDel(storeName, id) {
+    ram[storeName].delete(id);
+    if (storeName !== "kv") lsSet("store." + storeName, [...ram[storeName].values()]);
+    try {
+      const db = await openDb();
+      if (!db) return;
+      await new Promise((resolve) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = tx.onerror = () => resolve();
+      });
+    } catch {}
+  }
+
+  async function dbAll(storeName) {
+    let rows = null;
+    try {
+      const db = await openDb();
+      if (db) {
+        rows = await new Promise((resolve) => {
+          const tx = db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve(null);
+        });
+      }
+    } catch {}
+    if (!rows) {
+      const fallback = storeName === "kv" ? [] : lsGet("store." + storeName, []);
+      rows = ram[storeName].size ? [...ram[storeName].values()] : fallback;
+    }
+    for (const r of rows) ram[storeName].set(r.id, r);
+    return rows.sort((a, b) => (a.time || 0) - (b.time || 0));
+  }
+
+  async function dbClear(storeName) {
+    ram[storeName].clear();
+    if (storeName !== "kv") lsSet("store." + storeName, []);
+    try {
+      const db = await openDb();
+      if (!db) return;
+      await new Promise((resolve) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).clear();
+        tx.oncomplete = tx.onerror = () => resolve();
+      });
+    } catch {}
+  }
+
+  async function addLog(msg) {
+    await dbPut("logs", { id: uid(), time: Date.now(), msg });
+    const logs = await dbAll("logs");
+    for (const old of logs.slice(0, Math.max(0, logs.length - 40))) await dbDel("logs", old.id);
+  }
+
+  async function saveSetting(key, value) {
+    lsSet("key." + key, value);
+    await dbPut("kv", { id: key, time: Date.now(), value });
+  }
+
+  async function loadSettings() {
+    const out = {};
+    for (const k of KEY_IDS) out[k] = lsGet("key." + k, "");
+    const rows = await dbAll("kv");
+    for (const row of rows) {
+      if (KEY_IDS.includes(row.id) && typeof row.value === "string") {
+        out[row.id] = row.value;
+      }
+    }
+    return out;
+  }
+
+  function hashPin(pin) {
+    let h = 2166136261;
+    for (let i = 0; i < pin.length; i++) {
+      h ^= pin.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function matchScore(words, lower) {
+    let hits = 0;
+    for (const w of words.split("|")) {
+      if (lower.includes(w)) hits++;
+    }
+    return hits;
+  }
+
+  function route(text, override) {
+    const lower = text.toLowerCase();
+    const omega = agentsList.find((a) => a.squad === "OMEGA") || agentsList[0];
+    if (override === "OMEGA") return { squad: omega.squad, agent: omega.name, id: omega.id };
+    if (override) {
+      if (selectedAgent && selectedAgent.squad === override) {
+        return { squad: override, agent: selectedAgent.name, id: selectedAgent.id };
+      }
+      const pool = agentsList.filter((a) => a.squad === override);
+      let best = pool[0] || omega;
+      let top = -1;
+      for (const a of pool) {
+        const s = matchScore(a.keywords || "", lower);
+        if (s > top) { top = s; best = a; }
+      }
+      return { squad: best.squad, agent: best.name, id: best.id };
+    }
+    if (selectedAgent) return { squad: selectedAgent.squad, agent: selectedAgent.name, id: selectedAgent.id };
+    let best = omega;
+    let top = 0;
+    for (const a of agentsList) {
+      const s = matchScore(a.keywords || "", lower);
+      if (s > top) { top = s; best = a; }
+    }
+    return { squad: best.squad, agent: best.name, id: best.id };
+  }
+
+  function addCard(parent, title, body) {
+    const d = document.createElement("div");
+    d.className = "card";
+    const s = document.createElement("small");
+    s.textContent = title;
+    d.append(s, document.createTextNode(body));
+    parent.append(d);
+    d.scrollIntoView({ block: "end" });
+    return d;
+  }
+
+  function confirmTap(btn) {
+    if (btn.dataset.armed) {
+      delete btn.dataset.armed;
+      btn.textContent = btn.dataset.orig;
+      return true;
+    }
+    btn.dataset.armed = "1";
+    btn.dataset.orig = btn.textContent;
+    btn.textContent = "Tap again to confirm";
+    setTimeout(() => {
+      if (btn.dataset.armed) {
+        delete btn.dataset.armed;
+        btn.textContent = btn.dataset.orig;
+      }
+    }, 3000);
+    return false;
+  }
+
+  function speakText(text) {
+    if (lsGet("locked", false) || !text) return;
+    if (typeof speechSynthesis !== "undefined") {
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.slice(0, 1200));
+        u.rate = getPersonaObj().voiceRate || 1.0;
+        speechSynthesis.speak(u);
+      } catch {}
+    }
+  }
+
+  async function tryRemoteReply(command, r, persona, cfg) {
+    if (!navigator.onLine) return null;
+    const pObj = getPersonaObj(persona);
+    const system = `${pObj.systemPrompt} Active unit: ALTRON-26 (${r.squad}/${r.agent}). Keep replies concise.`;
+    if (cfg.gemini) {
+      const res = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.gemini },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: "user", parts: [{ text: command }] }]
+          })
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const txt = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+        if (txt) return { source: "Gemini", reply: txt };
+      }
+    }
+    if (cfg.openai) {
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + cfg.openai },
+        body: JSON.stringify({
+          model: "gpt-4.1",
+          messages: [{ role: "system", content: system }, { role: "user", content: command }]
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const txt = data.choices?.[0]?.message?.content;
+        if (txt) return { source: "OpenAI", reply: txt };
+      }
+    }
+    if (cfg.anthropic) {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": cfg.anthropic,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-5",
+          max_tokens: 1024,
+          system,
+          messages: [{ role: "user", content: command }]
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const txt = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+        if (txt) return { source: "Anthropic", reply: txt };
+      }
+    }
+    if (cfg.url) {
+      const headers = { "Content-Type": "application/json" };
+      if (cfg.owner) headers["X-Altron-Token"] = cfg.owner;
+      const res = await fetch(cfg.url.replace(/\/+$/, "") + "/run", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ command, squad: r.squad, persona })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.reply) return { source: "Cloud Runner", reply: data.reply };
+      }
+    }
+    return null;
+  }
+
+  function personaOfflineWrap(pObj, r, command, queued) {
+    const qNote = queued ? "Queued in IndexedDB outbox for optional cloud sync." : "Auto-queue paused.";
+    const tpl = pObj.offlineTemplate
+      || "[{badge} · {squad}/{agent}]\n\"{cmd}\" · {storage} · {queueNote}";
+    return tpl
+      .replaceAll("{badge}", pObj.badge || pObj.name.toUpperCase())
+      .replaceAll("{name}", pObj.name || "ALTRON")
+      .replaceAll("{squad}", r.squad)
+      .replaceAll("{agent}", r.agent)
+      .replaceAll("{cmd}", command)
+      .replaceAll("{storage}", storageBackend)
+      .replaceAll("{queueNote}", qNote);
+  }
+
+  async function localFallback(command, r, persona) {
+    const pObj = getPersonaObj(persona);
+    const trimmed = command.trim();
+    const t = trimmed.toLowerCase();
+    const noteMatch = ruleEnabled("rule-vault-auto-note")
+      ? trimmed.match(/^(?:note|save note|remember)\s*[:\-]?\s+([\s\S]+)/i)
+      : null;
+    if (noteMatch) {
+      await dbPut("notes", { id: uid(), time: Date.now(), text: noteMatch[1].trim() });
+      await renderVault();
+      await recordAutomationRun("rule-vault-auto-note", "Prefix Note Auto-Capture", "note:", "Saved note to Vault", "LOCAL");
+      return { reply: `[${pObj.name}] Saved note to local IndexedDB Vault.`, queued: false };
+    }
+    if (t === "help") {
+      return {
+        reply: `[${pObj.name}] Local commands: help, status, time, agents, cyber, vault, note: <text>, lockdown, clear.\nPersonas: Beast, Friend, Maya, Friday · All API keys optional in SETTINGS.`,
+        queued: false
+      };
+    }
+    if (t === "status") {
+      const notes = await dbAll("notes");
+      const outbox = await dbAll("outbox");
+      const runs = await dbAll("autoRuns");
+      const list = allRules();
+      const activeRules = list.filter((x) => x.enabled !== false).length;
+      return {
+        reply: `Status: READY (${storageBackend})\nActive: ${r.squad}/${r.agent}\nPersona: ${pObj.name} (${pObj.id} · ${pObj.tone})\nAutomation Rules: ${activeRules}/${list.length} active · Runs: ${runs.length}\nVault notes: ${notes.length}\nQueued: ${outbox.length}`,
+        queued: false
+      };
+    }
+    if (t === "time" || t === "date") return { reply: `[${pObj.name}] ${new Date().toLocaleString()}`, queued: false };
+    if (t === "agents") { showTab("agents"); return { reply: `[${pObj.name}] Opened 37-agent squad roster.`, queued: false }; }
+    if (t === "cyber") { showTab("cyber"); return { reply: `[${pObj.name}] Opened Defensive Cyber Tools (External Lab / Termux Only boundary).`, queued: false }; }
+    if (t === "vault") { showTab("vault"); return { reply: `[${pObj.name}] Opened local Vault.`, queued: false }; }
+    if (t === "lockdown" || t === "lock") { await setLocked(true); return { reply: `[${pObj.name}] Lockdown activated.`, queued: false }; }
+    if (t === "clear") { $("feed").textContent = ""; return { reply: `[${pObj.name}] Feed cleared.`, queued: false }; }
+
+    // Evaluate matching custom automation rule triggers (e.g. "cmd:standup" or substring match)
+    for (const cr of customRules) {
+      if (cr.enabled === false || !cr.trigger) continue;
+      const trig = cr.trigger.toLowerCase().replace(/^cmd:/, "").trim();
+      if (trig && t.includes(trig)) {
+        const outcome = await executeAutomationRule(cr, "command:" + t);
+        return { reply: `[Automation Rule: ${cr.name}] ${outcome}`, queued: false };
+      }
+    }
+
+    if (ruleEnabled("rule-offline-outbox")) {
+      await dbPut("outbox", { id: uid(), time: Date.now(), command: trimmed, squad: r.squad, persona: pObj.id });
+      await renderOutbox();
+      await recordAutomationRun("rule-offline-outbox", "Offline Command Auto-Queue", "command.send", `Queued for ${r.squad}`, "LOCAL");
+      return {
+        reply: personaOfflineWrap(pObj, r, trimmed, true),
+        queued: true
+      };
+    }
+    return {
+      reply: personaOfflineWrap(pObj, r, trimmed, false),
+      queued: false
+    };
+  }
+
+  async function runCommand(raw) {
+    if (lsGet("locked", false)) {
+      toast("Lockdown active — unlock in CONTROL");
+      return;
+    }
+    const input = $("cmd");
+    const command = (raw !== undefined ? raw : input.value).trim();
+    if (!command) return toast("Type a command first");
+    if (raw === undefined) input.value = "";
+
+    const btn = $("send");
+    btn.disabled = true;
+    btn.textContent = "…";
+    try {
+      const override = $("squad").value;
+      const persona = $("persona").value;
+      const r = route(command, override);
+      $("hudTitle").textContent = `${r.squad} · ${r.agent}`;
+      $("squadBadge").textContent = `${r.squad} · ${r.agent}`;
+
+      const card = addCard($("feed"), `You -> ${r.squad} / ${r.agent}`, command + "\n\nProcessing…");
+      let out = null;
+      try {
+        const cfg = await loadSettings();
+        out = await tryRemoteReply(command, r, persona, cfg);
+      } catch {
+        out = null;
+      }
+      let reply, source;
+      if (out) {
+        reply = out.reply;
+        source = out.source;
+      } else {
+        const local = await localFallback(command, r, persona);
+        reply = local.reply;
+        source = "LOCAL";
+      }
+      lastReply = reply;
+      card.firstChild.textContent = `${source} · ${r.squad} / ${r.agent}`;
+      card.lastChild.textContent = command + "\n\n" + reply;
+      await dbPut("history", { id: uid(), time: Date.now(), squad: r.squad, agent: r.agent, command, reply, source });
+      await addLog(`${source} ${r.squad}/${r.agent}`);
+      if (lsGet("tts", false)) speakText(reply);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Send";
+    }
+  }
+
+  function populateSquadAndAgentControls() {
+    const squadSel = $("squad");
+    const prevSquad = squadSel.value;
+    squadSel.length = 1;
+    squadSel.add(new Option("OMEGA", "OMEGA"));
+    for (const sq of squadsList) squadSel.add(new Option(sq, sq));
+    if ([...squadSel.options].some((o) => o.value === prevSquad)) squadSel.value = prevSquad;
+
+    const groups = ["OMEGA", ...squadsList];
+    const allAgentSelectors = [...document.querySelectorAll("select.agent-select")];
+    const ruleAgentSel = $("ruleTargetAgentIn");
+    if (ruleAgentSel) {
+      const prevRuleA = ruleAgentSel.value;
+      ruleAgentSel.length = 1;
+      for (const sq of groups) {
+        for (const a of agentsList.filter((x) => x.squad === sq)) {
+          ruleAgentSel.add(new Option(`${a.squad} · ${a.name}`, a.id));
+        }
+      }
+      ruleAgentSel.value = prevRuleA;
+    }
+    allAgentSelectors.forEach((sel) => {
+      sel.textContent = "";
+      for (const sq of groups) {
+        const list = agentsList.filter((a) => a.squad === sq);
+        if (!list.length) continue;
+        const og = document.createElement("optgroup");
+        og.label = sq === "OMEGA" ? "OMEGA (Supervisor)" : `${sq} Squad (${list.length})`;
+        for (const a of list) {
+          og.appendChild(new Option(`${a.name} — ${a.role}`, a.id));
+        }
+        sel.appendChild(og);
+      }
+      if (selectedAgent) sel.value = selectedAgent.id;
+    });
+
+    const filters = $("squadFilters");
+    if (!filters.childElementCount) {
+      for (const sq of ["ALL", "OMEGA", ...squadsList]) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = sq;
+        if (sq === activeFilter) b.className = "primary";
+        b.addEventListener("click", () => {
+          filters.querySelectorAll("button").forEach((x) => { x.className = x === b ? "primary" : ""; });
+          renderRoster(sq);
+        });
+        filters.append(b);
+      }
+    }
+  }
+
+  function renderRoster(filter = activeFilter) {
+    activeFilter = filter;
+    const root = $("roster");
+    root.textContent = "";
+    const locked = lsGet("locked", false);
+    const activeId = selectedAgent ? selectedAgent.id : (agentsList[0]?.id || "omega-supervisor");
+
+    const groups = filter === "ALL" ? ["OMEGA", ...squadsList] : [filter];
+    for (const sq of groups) {
+      const list = agentsList.filter((a) => a.squad === sq);
+      if (!list.length) continue;
+      const h = document.createElement("h2");
+      h.textContent = sq === "OMEGA" ? "OMEGA (37th Meta-Agent)" : `${sq} (${list.length})`;
+      root.append(h);
+      const grid = document.createElement("div");
+      grid.className = "agent-grid";
+      for (const a of list) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "agent-btn" + (a.id === activeId ? " active" : "");
+        if (sq === "OMEGA") b.style.gridColumn = "1 / -1";
+        const strong = document.createElement("strong");
+        strong.textContent = a.name;
+        const span = document.createElement("span");
+        span.textContent = `${locked ? "LOCKED" : a.defaultMode} · ${a.role}`;
+        b.append(strong, span);
+        b.addEventListener("click", () => selectAgentById(a.id, { jumpToCore: true, notify: true }));
+        grid.append(b);
+      }
+      root.append(grid);
+    }
+  }
+
+  async function selectAgentById(agentId, opts = {}) {
+    const found = agentsList.find((a) => a.id === agentId) || agentsList[0];
+    if (!found) return;
+    selectedAgent = found;
+    $("squad").value = found.squad;
+    $("hudTitle").textContent = `${found.squad} · ${found.name}`;
+    $("hudSub").textContent = `${found.role} · ${agentsList.length} agents (${agentsSource})`;
+    $("squadBadge").textContent = `${found.squad} · ${found.name}`;
+    const mappedMode = found.defaultMode ? resolvePersonaId(found.defaultMode) : "";
+    if (opts.syncPersona !== false && ruleEnabled("rule-agent-persona-sync") && mappedMode && ($("persona").value !== mappedMode)) {
+      $("persona").value = mappedMode;
+      lsSet("persona", mappedMode);
+      await saveSetting("persona", mappedMode);
+      updatePersonaMeta(mappedMode);
+    }
+    document.querySelectorAll("select.agent-select").forEach((sel) => {
+      sel.value = found.id;
+    });
+    await saveSetting("activeAgentId", found.id);
+    renderRoster(activeFilter);
+    if (opts.jumpToCore) showTab("core");
+    if (opts.notify) {
+      toast(`Active: ${found.squad} / ${found.name}`);
+      await addLog(`Agent -> ${found.squad}/${found.name}`);
+    }
+  }
+
+  async function loadAgentsJson() {
+    try {
+      const res = await fetch("./agents.json");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.agents) && data.agents.length >= 36) {
+        agentsList = data.agents;
+        if (Array.isArray(data.squads) && data.squads.length === 7) squadsList = data.squads;
+        agentsSource = "agents.json";
+      }
+    } catch {
+      agentsSource = "inline fallback";
+    }
+  }
+
+  async function renderVault() {
+    const q = ($("vaultSearch").value || "").trim().toLowerCase();
+    const notes = (await dbAll("notes")).reverse().filter((n) => !q || (n.text || "").toLowerCase().includes(q));
+    const list = $("vaultList");
+    list.textContent = "";
+    if (!notes.length) {
+      addCard(list, "Vault", q ? "No matching notes." : "No notes saved yet.");
+      return;
+    }
+    for (const n of notes) {
+      const c = addCard(list, new Date(n.time).toLocaleString(), n.text);
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "danger";
+      del.textContent = "Delete";
+      del.style.marginTop = "8px";
+      del.addEventListener("click", async () => {
+        if (lsGet("locked", false)) return toast("Master Lock active — unlock in CONTROL");
+        if (!confirmTap(del)) return;
+        await dbDel("notes", n.id);
+        await renderVault();
+        toast("Note deleted");
+      });
+      c.append(del);
+    }
+  }
+
+  async function renderOutbox() {
+    const items = await dbAll("outbox");
+    $("outboxStatus").textContent = items.length
+      ? `${items.length} queued command(s):\n` + items.slice(-5).map((i) => `• [${i.squad}] ${i.command}`).join("\n")
+      : "Outbox queue is empty.";
+  }
+
+  async function renderHud() {
+    const cfg = await loadSettings();
+    const keysCount = KEY_IDS.filter((k) => k !== "url" && !!cfg[k]).length;
+    const notes = await dbAll("notes");
+    const history = await dbAll("history");
+    const outbox = await dbAll("outbox");
+    const logs = await dbAll("logs");
+    const locked = lsGet("locked", false);
+
+    const list = allRules();
+    const activeRules = list.filter((r) => r.enabled !== false).length;
+    const autoRuns = await dbAll("autoRuns");
+    const pObj = getPersonaObj($("persona").value);
+
+    $("hudStats").textContent =
+      `Active Agent: ${$("squadBadge").textContent}\n` +
+      `Persona: ${pObj.name} (${pObj.id} · ${personasList.length} loaded from ${personasSource})\n` +
+      `Automation Engine: ${activeRules}/${list.length} active · ${autoRuns.length} run(s) (${rulesSource})\n` +
+      `System State: ${locked ? "LOCKDOWN" : "READY"}\n` +
+      `Storage: ${storageBackend}\n` +
+      `Network: ${navigator.onLine ? "online" : "offline"}\n` +
+      `Agents Loaded: ${agentsList.length} across ${squadsList.length} squads (${agentsSource})\n` +
+      `Optional Keys Set: ${keysCount}/6\n` +
+      `Vault Notes: ${notes.length} · History: ${history.length} · Outbox: ${outbox.length}`;
+
+    $("hudLogs").textContent = logs.slice(-20).reverse()
+      .map((l) => `${new Date(l.time).toLocaleTimeString()} · ${l.msg}`)
+      .join("\n") || "No events logged yet.";
+  }
+
+  async function syncRemoteLockState(lockOn, cfg) {
+    if (!cfg?.url || !navigator.onLine) return { attempted: false, ok: true };
+    const action = lockOn ? "lockdown" : "unlock";
+    const headers = { "Content-Type": "application/json" };
+    if (cfg.owner) headers["X-Altron-Token"] = cfg.owner;
+    if (cfg.hmac && typeof computeSha256OrHmac === "function") {
+      const sig = await computeSha256OrHmac(action, cfg.hmac, "");
+      headers["X-Altron-Signature"] = "sha256=" + sig.hex;
+    }
+    try {
+      const res = await fetch(cfg.url.replace(/\/+$/, "") + "/" + action, {
+        method: "POST",
+        headers
+      });
+      return { attempted: true, ok: res.ok, status: res.status };
+    } catch {
+      return { attempted: true, ok: false, status: 0 };
+    }
+  }
+
+  async function setLocked(val) {
+    const cfg = await loadSettings();
+    let remoteMsg = "";
+    if (!val) {
+      const rem = await syncRemoteLockState(false, cfg);
+      if (rem.attempted && (rem.status === 401 || rem.status === 403)) {
+        toast(`Remote runner rejected unlock (HTTP ${rem.status}) — check OWNER_TOKEN/HMAC`);
+        return false;
+      }
+      if (rem.attempted && rem.ok) remoteMsg = " · Remote runner unlocked";
+    } else {
+      const rem = await syncRemoteLockState(true, cfg);
+      if (rem.attempted && rem.ok) remoteMsg = " · Remote runner locked";
+    }
+
+    lsSet("locked", val);
+    await saveSetting("locked", val);
+    if (val) {
+      pinVerified = false;
+      if (typeof speechSynthesis !== "undefined") try { speechSynthesis.cancel(); } catch {}
+      if (ruleEnabled("rule-lockdown-mute")) {
+        await recordAutomationRun("rule-lockdown-mute", "Lockdown Speech & Command Guard", "control.lockdown", "TTS stopped & commands blocked" + remoteMsg, "LOCAL");
+      }
+    }
+    await paintHeader();
+    renderRoster(activeFilter);
+    await addLog((val ? "LOCKDOWN ON" : "LOCKDOWN OFF") + remoteMsg);
+    toast((val ? "Lockdown activated" : "Control unlocked") + remoteMsg);
+    return true;
+  }
+
+  async function paintHeader() {
+    const locked = lsGet("locked", false);
+    document.body.classList.toggle("lockdown", locked);
+    $("lockBanner").hidden = !locked;
+    $("ttsToggleBtn").textContent = "Voice Reply: " + (lsGet("tts", false) ? "On" : "Off");
+    const cfg = await loadSettings().catch(() => ({}));
+    const hasPin = !!lsGet("pinHash", null);
+    const hasOwner = !!cfg.owner;
+    const hasHmac = !!cfg.hmac;
+    $("pinBtn").textContent = !hasPin && !hasOwner ? "Set PIN" : pinVerified ? "Verified" : "Verify";
+    if ($("masterLockState")) {
+      const gateMode = hasPin || hasOwner
+        ? `Owner Gate (${[hasPin ? "PIN" : "", hasOwner ? "OWNER_TOKEN" : "", hasHmac ? "HMAC" : ""].filter(Boolean).join(" + ")})`
+        : "NO KEY · Local Free Toggle";
+      $("masterLockState").textContent = `Master Lock: ${locked ? "LOCKED" : "UNLOCKED"} · ${gateMode}${cfg.url ? " · Runner Hookable" : ""}`;
+    }
+
+    const badge = $("modeBadge");
+    if (locked) {
+      badge.textContent = "LOCKDOWN";
+      badge.className = "badge bad";
+      return;
+    }
+    try {
+      const hasAi = !!(cfg.gemini || cfg.openai || cfg.anthropic || cfg.url);
+      badge.textContent = hasAi ? "KEYS READY" : navigator.onLine ? "NO KEY · LOCAL" : "NO KEY · OFFLINE";
+      badge.className = "badge " + (hasAi || navigator.onLine ? "ok" : "warn");
+      $("settingsState").textContent = hasAi
+        ? `Optional keys configured in ${storageBackend}.`
+        : `NO KEY mode active in ${storageBackend} (all keys optional, works offline).`;
+    } catch {
+      badge.textContent = "NO KEY · LOCAL";
+      badge.className = "badge ok";
+    }
+  }
+
+  function showTab(tab) {
+    let activeMod = "A";
+    document.querySelectorAll('nav.tabs button[role="tab"]').forEach((b) => {
+      const on = b.dataset.tab === tab;
+      b.setAttribute("aria-selected", String(on));
+      if (on) {
+        activeMod = b.dataset.mod || "A";
+        b.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    });
+    document.querySelectorAll(".mod-btn").forEach((m) =>
+      m.classList.toggle("on", m.dataset.mod === activeMod)
+    );
+    document.querySelectorAll('main section[role="tabpanel"]').forEach((p) => {
+      p.hidden = p.id !== "panel-" + tab;
+    });
+    if (tab === "hud") renderHud();
+    if (tab === "vault") renderVault();
+    if (tab === "control") { renderOutbox(); updateHookStateBadge(); }
+    if (tab === "auto") { renderAutomationRules(); renderAutomationRuns(); updateHookStateBadge(); }
+    if (tab === "agents") renderRoster(activeFilter);
+  }
+
+  // ---------- Initialize synchronously on load (zero splash screen) ----------
+  populateSquadAndAgentControls();
+  populatePersonaSelect();
+
+  const savedPersona = resolvePersonaId(lsGet("persona", "beast"));
+  $("persona").value = savedPersona;
+  updatePersonaMeta(savedPersona);
+  $("persona").addEventListener("change", async () => {
+    const pid = resolvePersonaId($("persona").value);
+    lsSet("persona", pid);
+    await saveSetting("persona", pid);
+    updatePersonaMeta(pid);
+    syncEthicalBar();
+    toast("Mode: " + getPersonaObj(pid).name);
+  });
+
+  $("squad").addEventListener("change", async () => {
+    const sq = $("squad").value;
+    if (!sq) {
+      selectedAgent = null;
+      $("squadBadge").textContent = "OMEGA · ALTRON-OMEGA";
+      $("hudTitle").textContent = "ALTRON-OMEGA · Auto Squad";
+      await saveSetting("activeAgentId", "");
+      renderRoster(activeFilter);
+      return;
+    }
+    const first = agentsList.find((a) => a.squad === sq);
+    if (first) await selectAgentById(first.id, { jumpToCore: false, notify: true });
+  });
+
+  document.querySelectorAll("select.agent-select").forEach((sel) =>
+    sel.addEventListener("change", () => selectAgentById(sel.value, { jumpToCore: false, notify: true }))
+  );
+
+  document.querySelectorAll(".mod-btn").forEach((m) =>
+    m.addEventListener("click", () => {
+      const firstTab = { A: "core", B: "control", C: "agents" };
+      showTab(firstTab[m.dataset.mod] || "core");
+    })
+  );
+
+  document.querySelectorAll('nav.tabs button[role="tab"]').forEach((b) =>
+    b.addEventListener("click", () => showTab(b.dataset.tab))
+  );
+  $("quickSettings").addEventListener("click", () => showTab("settings"));
+  $("send").addEventListener("click", () => runCommand());
+  $("cmd").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) runCommand();
+  });
+
+  // Voice handlers
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  $("voiceStatus").textContent = Rec
+    ? "Web Speech input ready; TTS uses browser synthesis with local fallback."
+    : "Speech recognition unavailable in this WebView; TTS & text commands are active.";
+  $("voiceListenBtn").addEventListener("click", () => {
+    if (lsGet("locked", false)) return toast("Lockdown active");
+    if (!Rec) return toast("Voice input unsupported in this WebView");
+    const rec = new Rec();
+    $("voiceListenBtn").textContent = "Listening…";
+    rec.onresult = (e) => {
+      $("voiceListenBtn").textContent = "Speak Command";
+      showTab("core");
+      runCommand(e.results[0][0].transcript);
+    };
+    rec.onerror = (e) => {
+      $("voiceListenBtn").textContent = "Speak Command";
+      toast("Voice error: " + e.error);
+    };
+    rec.start();
+  });
+  $("ttsToggleBtn").addEventListener("click", () => {
+    lsSet("tts", !lsGet("tts", false));
+    paintHeader();
+    toast("Voice reply " + (lsGet("tts", false) ? "on" : "off"));
+  });
+  $("speakLastBtn").addEventListener("click", () => {
+    if (!lastReply) return toast("No reply yet");
+    speakText(lastReply);
+  });
+  $("stopAudioBtn").addEventListener("click", () => {
+    if (typeof speechSynthesis !== "undefined") try { speechSynthesis.cancel(); } catch {}
+    toast("Audio stopped");
+  });
+  document.querySelectorAll("[data-preset]").forEach((b) =>
+    b.addEventListener("click", () => {
+      $("cmd").value = b.dataset.preset;
+      showTab("core");
+      runCommand();
+    })
+  );
+
+  // HUD handlers
+  $("refreshHudBtn").addEventListener("click", async () => { await renderHud(); toast("HUD refreshed"); });
+  $("clearHistoryBtn").addEventListener("click", async () => {
+    if (!confirmTap($("clearHistoryBtn"))) return;
+    await dbClear("history");
+    $("feed").textContent = "";
+    await renderHud();
+    toast("History cleared");
+  });
+
+  // Control handlers & One-Tap Lockdown (CORE / CONTROL / VAULT)
+  function constantTimeStrEqual(a, b) {
+    const x = String(a || "");
+    const y = String(b || "");
+    if (!x || x.length !== y.length) return false;
+    let diff = 0;
+    for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+    return diff === 0;
+  }
+
+  $("pinBtn").addEventListener("click", async () => {
+    const val = $("pinInput").value.trim();
+    if (val.length < 4) return toast("PIN / Owner token needs 4+ characters");
+    const existing = lsGet("pinHash", null);
+    const cfg = await loadSettings();
+    if (!existing && !cfg.owner) {
+      lsSet("pinHash", hashPin(val));
+      pinVerified = true;
+      toast("Owner PIN saved");
+    } else if ((existing && hashPin(val) === existing) || (cfg.owner && constantTimeStrEqual(val, cfg.owner))) {
+      pinVerified = true;
+      toast("Owner verified");
+    } else {
+      pinVerified = false;
+      toast("Wrong PIN or ALTRON_OWNER_TOKEN");
+    }
+    $("pinInput").value = "";
+    paintHeader();
+  });
+  document.querySelectorAll(".lock-tap").forEach((btn) =>
+    btn.addEventListener("click", () => setLocked(true))
+  );
+  $("unlockBtn").addEventListener("click", async () => {
+    const cfg = await loadSettings();
+    const existingPin = lsGet("pinHash", null);
+    const typed = $("pinInput").value.trim();
+    const ownerGateActive = !!(existingPin || cfg.owner);
+    if (ownerGateActive && !pinVerified) {
+      const matchesPin = !!(existingPin && typed && hashPin(typed) === existingPin);
+      const matchesToken = !!(cfg.owner && typed && constantTimeStrEqual(typed, cfg.owner));
+      if (!matchesPin && !matchesToken) {
+        return toast("Verify Owner PIN or ALTRON_OWNER_TOKEN first");
+      }
+      pinVerified = true;
+    }
+    $("pinInput").value = "";
+    await setLocked(false);
+  });
+  $("flushOutboxBtn").addEventListener("click", async () => {
+    const items = await dbAll("outbox");
+    if (!items.length) return toast("Outbox empty");
+    const cfg = await loadSettings();
+    let sent = 0;
+    for (const item of items) {
+      try {
+        const res = await tryRemoteReply(item.command, route(item.command, item.squad), resolvePersonaId(item.persona || "beast"), cfg);
+        if (res) {
+          await dbDel("outbox", item.id);
+          addCard($("feed"), `SYNCED · ${res.source}`, item.command + "\n\n" + res.reply);
+          sent++;
+        }
+      } catch {}
+    }
+    await renderOutbox();
+    toast(sent ? `Synced ${sent} queued command(s)` : "No live AI provider ready; kept in outbox");
+  });
+  $("clearOutboxBtn").addEventListener("click", async () => {
+    if (!confirmTap($("clearOutboxBtn"))) return;
+    await dbClear("outbox");
+    await renderOutbox();
+    toast("Outbox cleared");
+  });
+  $("selfCheckBtn").addEventListener("click", async () => {
+    const cfg = await loadSettings();
+    const keys = KEY_IDS.filter((k) => k !== "url" && !!cfg[k]).length;
+    const list = allRules();
+    const activeRules = list.filter((r) => r.enabled !== false).length;
+    await addLog(`Self-Check OK (${storageBackend}, ${agentsList.length} agents, ${personasList.length} personas, ${activeRules}/${list.length} rules, ${keys} keys)`);
+    toast(`Self-Check OK · ${storageBackend} · ${agentsList.length} agents · ${activeRules}/${list.length} rules`);
+  });
+  if ($("openAutoFromControlBtn")) {
+    $("openAutoFromControlBtn").addEventListener("click", () => showTab("auto"));
+  }
+  if ($("addRuleBtn")) {
+    $("addRuleBtn").addEventListener("click", async () => {
+      const name = $("ruleNameIn").value.trim();
+      const trigger = $("ruleTriggerIn").value.trim();
+      const action = $("ruleActionIn").value.trim();
+      const targetPersona = $("ruleTargetPersonaIn")?.value || "";
+      const targetAgent = $("ruleTargetAgentIn")?.value || "";
+      const enabled = $("ruleEnabledIn") ? $("ruleEnabledIn").checked : true;
+      if (!name || !trigger || !action) return toast("Enter rule name, trigger, and action");
+      const rule = {
+        id: "custom-" + uid(),
+        name,
+        trigger,
+        action,
+        targetPersona,
+        targetAgent,
+        squad: "CUSTOM",
+        enabled,
+        custom: true
+      };
+      customRules.push(rule);
+      await dbPut("kv", { id: "customAutomationRules", time: Date.now(), value: customRules });
+      lsSet("customAutomationRules", customRules);
+      $("ruleNameIn").value = "";
+      $("ruleTriggerIn").value = "";
+      $("ruleActionIn").value = "";
+      if ($("ruleTargetPersonaIn")) $("ruleTargetPersonaIn").value = "";
+      if ($("ruleTargetAgentIn")) $("ruleTargetAgentIn").value = "";
+      if ($("ruleEnabledIn")) $("ruleEnabledIn").checked = true;
+      renderAutomationRules();
+      await recordAutomationRun(rule.id, rule.name, "created", `Added rule (${enabled ? "enabled" : "disabled"})`, "LOCAL");
+      await addLog(`Added rule: ${name}`);
+      toast("Custom automation rule saved");
+    });
+  }
+  if ($("clearRunsBtn")) {
+    $("clearRunsBtn").addEventListener("click", async () => {
+      await dbClear("autoRuns");
+      await renderAutomationRuns();
+      toast("Automation run history cleared");
+    });
+  }
+  if ($("resetRulesBtn")) {
+    $("resetRulesBtn").addEventListener("click", async () => {
+      ruleOverrides = {};
+      rulesList.forEach((r) => {
+        const def = DEFAULT_AUTOMATION_RULES.find((d) => d.id === r.id);
+        r.enabled = def ? def.enabled !== false : true;
+      });
+      customRules.forEach((c) => { c.enabled = true; });
+      await dbPut("kv", { id: "automationRules", time: Date.now(), value: {} });
+      await dbPut("kv", { id: "customAutomationRules", time: Date.now(), value: customRules });
+      lsSet("automationRules", {});
+      lsSet("customAutomationRules", customRules);
+      renderAutomationRules();
+      syncEthicalBar();
+      await addLog("Automation rules reset to defaults");
+      toast("Automation rules reset");
+    });
+  }
+
+  // Vault handlers
+  $("saveNoteBtn").addEventListener("click", async () => {
+    if (lsGet("locked", false)) return toast("Master Lock active — unlock in CONTROL");
+    const box = $("vaultNoteInput");
+    const text = box.value.trim();
+    if (!text) return toast("Write a note first");
+    await dbPut("notes", { id: uid(), time: Date.now(), text });
+    box.value = "";
+    await renderVault();
+    await addLog("Saved Vault note");
+    toast("Saved to Vault");
+  });
+  $("vaultSearch").addEventListener("input", () => renderVault());
+  $("exportVaultBtn").addEventListener("click", async () => {
+    const notes = await dbAll("notes");
+    const json = JSON.stringify({ app: "altron-26", exported: new Date().toISOString(), notes }, null, 2);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    a.download = "altron-26-vault.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`Exported ${notes.length} note(s)`);
+  });
+  $("importVaultBtn").addEventListener("click", () => {
+    if (lsGet("locked", false)) return toast("Master Lock active — unlock in CONTROL");
+    $("vaultFile").click();
+  });
+  $("vaultFile").addEventListener("change", async () => {
+    const file = $("vaultFile").files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const notes = Array.isArray(data.notes) ? data.notes : [];
+      let count = 0;
+      for (const n of notes) {
+        if (typeof n.text === "string" && n.text.trim()) {
+          await dbPut("notes", { id: n.id || uid(), time: n.time || Date.now(), text: n.text });
+          count++;
+        }
+      }
+      await renderVault();
+      toast(`Imported ${count} note(s)`);
+    } catch {
+      toast("Invalid JSON backup");
+    } finally {
+      $("vaultFile").value = "";
+    }
+  });
+
+  // Settings handlers (all optional)
+  if ($("k_runnerHook")) {
+    $("k_runnerHook").addEventListener("change", async () => {
+      const val = $("k_runnerHook").checked;
+      await saveSetting("runnerHook", val);
+      updateHookStateBadge();
+      toast(`Automation Runner hook ${val ? "enabled" : "disabled"}`);
+    });
+  }
+  $("settingsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    for (const k of KEY_IDS) await saveSetting(k, $("k_" + k).value.trim());
+    if ($("k_runnerHook")) await saveSetting("runnerHook", $("k_runnerHook").checked);
+    updateHookStateBadge();
+    await paintHeader();
+    toast("Optional keys saved locally");
+  });
+  $("testSettingsBtn").addEventListener("click", async () => {
+    const cfg = await loadSettings();
+    const setCount = KEY_IDS.filter((k) => k !== "url" && !!cfg[k]).length;
+    if (cfg.url && navigator.onLine) {
+      try {
+        const res = await fetch(cfg.url.replace(/\/+$/, "") + "/health");
+        return toast(res.ok ? `Backend /health OK (${setCount} optional keys)` : `Backend returned ${res.status}`);
+      } catch {
+        return toast("Backend unreachable; local IndexedDB fallback active");
+      }
+    }
+    toast(`Local ready · ${setCount}/6 optional keys configured`);
+  });
+  $("clearSettingsBtn").addEventListener("click", async () => {
+    for (const k of KEY_IDS) {
+      $("k_" + k).value = "";
+      await saveSetting(k, "");
+    }
+    if ($("k_runnerHook")) {
+      $("k_runnerHook").checked = false;
+      await saveSetting("runnerHook", false);
+    }
+    updateHookStateBadge();
+    await paintHeader();
+    toast("Optional keys cleared");
+  });
+
+  // Defensive Cyber Tools (offline, no network scans or exploit execution)
+  const CYBER_CHECKLIST_ITEMS = [
+    { id: "authn", text: "Fail-closed Auth & Token Expiry: reject missing, expired, or alg:none tokens (401/403)." },
+    { id: "authz", text: "Object-Level AuthZ (BOLA/IDOR): enforce resource ownership checks on every ID query." },
+    { id: "cors", text: "Strict CORS Allowlist: avoid wildcard (*) with credentials; set explicit origins + Vary: Origin." },
+    { id: "hmac", text: "Webhook HMAC & Replay Guard: validate HMAC-SHA256 via constant-time compare + timestamp window." },
+    { id: "rate", text: "Rate Limits & Payload Caps: enforce per-client throttling, body size caps, and timeouts." },
+    { id: "headers", text: "Security Headers: serve HSTS, strict CSP (default-src 'self'), X-Content-Type-Options: nosniff, and frame-ancestors." },
+    { id: "secrets", text: "Secrets Hygiene: keep optional API keys out of repo/logs and scrub stack traces from responses." },
+    { id: "lab", text: "Scope Boundary: run active scans (nmap/fuzzers/packet capture) in External Lab / Termux Only." }
+  ];
+
+  function syncEthicalBar() {
+    const bar = $("ethicalModeBar");
+    const persona = $("persona");
+    if (!bar || !persona) return;
+    const pObj = getPersonaObj(persona.value);
+    bar.hidden = !(ruleEnabled("rule-cyber-lab-banner") && pObj?.defensiveLab);
+  }
+
+  function analyzeSecurityHeaders(rawText) {
+    const text = String(rawText || "").trim();
+    if (!text) return "Paste raw HTTP headers or config lines first.";
+    const headers = Object.create(null);
+    const setCookies = [];
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("#") || /^HTTP\/\d/i.test(line)) continue;
+      let key = "";
+      let val = "";
+      const colonIdx = line.indexOf(":");
+      const addHdr = /^add_header\s+([A-Za-z0-9-]+)\s+(.+?);?$/i.exec(line);
+      if (addHdr) {
+        key = addHdr[1].toLowerCase();
+        val = addHdr[2].trim().replace(/^["']|["']$/g, "");
+      } else if (colonIdx > 0) {
+        key = line.slice(0, colonIdx).trim().toLowerCase();
+        val = line.slice(colonIdx + 1).trim();
+      } else {
+        continue;
+      }
+      if (key === "set-cookie") setCookies.push(val);
+      headers[key] = headers[key] ? `${headers[key]}, ${val}` : val;
+    }
+
+    const parsedCount = Object.keys(headers).length + (setCookies.length > 1 ? setCookies.length - 1 : 0);
+    if (!parsedCount) return "No valid 'Header: value' lines detected.";
+
+    const findings = [];
+    const addF = (lvl, name, msg) => findings.push(`[${lvl}] ${name}: ${msg}`);
+
+    const hsts = headers["strict-transport-security"];
+    if (!hsts) {
+      addF("FAIL", "Strict-Transport-Security", "Missing HSTS; enforce max-age=31536000; includeSubDomains over HTTPS.");
+    } else {
+      const m = /max-age=(\d+)/i.exec(hsts);
+      const age = m ? Number(m[1]) : 0;
+      if (age < 31536000) addF("WARN", "Strict-Transport-Security", `max-age=${age} is under 31536000 (1 year).`);
+      else addF("PASS", "Strict-Transport-Security", hsts);
+    }
+
+    const csp = headers["content-security-policy"];
+    if (!csp) {
+      addF("FAIL", "Content-Security-Policy", "Missing CSP; define default-src 'self' and object-src 'none'.");
+    } else {
+      const risks = [];
+      if (/'unsafe-inline'/i.test(csp)) risks.push("'unsafe-inline'");
+      if (/'unsafe-eval'/i.test(csp)) risks.push("'unsafe-eval'");
+      if (/(default-src|script-src)[^;]*\*/i.test(csp)) risks.push("wildcard '*'");
+      if (risks.length) addF("WARN", "Content-Security-Policy", `Weak directives detected (${risks.join(", ")}).`);
+      else addF("PASS", "Content-Security-Policy", csp);
+    }
+
+    const xcto = headers["x-content-type-options"];
+    if (!xcto || !/nosniff/i.test(xcto)) {
+      addF("FAIL", "X-Content-Type-Options", "Missing or invalid; set 'nosniff' to block MIME sniffing.");
+    } else {
+      addF("PASS", "X-Content-Type-Options", xcto);
+    }
+
+    const xfo = headers["x-frame-options"];
+    const hasFrameAncestors = !!csp && /frame-ancestors\s+/i.test(csp);
+    if (hasFrameAncestors || (xfo && /^(deny|sameorigin)$/i.test(xfo.trim()))) {
+      addF("PASS", "Clickjacking Guard", hasFrameAncestors ? "CSP frame-ancestors present." : `X-Frame-Options: ${xfo}`);
+    } else {
+      addF("WARN", "Clickjacking Guard", "Add X-Frame-Options: DENY (or CSP frame-ancestors 'none').");
+    }
+
+    const refPol = headers["referrer-policy"];
+    if (!refPol) {
+      addF("WARN", "Referrer-Policy", "Missing; recommend strict-origin-when-cross-origin or no-referrer.");
+    } else if (/unsafe-url/i.test(refPol)) {
+      addF("FAIL", "Referrer-Policy", "unsafe-url leaks full paths/queries to third parties.");
+    } else {
+      addF("PASS", "Referrer-Policy", refPol);
+    }
+
+    const permPol = headers["permissions-policy"];
+    if (!permPol) addF("WARN", "Permissions-Policy", "Missing; restrict unused APIs (camera=(), microphone=(), geolocation=()).");
+    else addF("PASS", "Permissions-Policy", permPol);
+
+    // CORS analysis
+    const acao = headers["access-control-allow-origin"];
+    const acac = headers["access-control-allow-credentials"];
+    const vary = headers["vary"] || "";
+    if (!acao) {
+      addF("PASS", "CORS", "No Access-Control-Allow-Origin header present (default same-origin isolation).");
+    } else {
+      const credTrue = !!acac && /^true$/i.test(acac.trim());
+      if (acao.trim() === "*" && credTrue) {
+        addF("FAIL", "CORS CRITICAL", "Wildcard Access-Control-Allow-Origin: * paired with Allow-Credentials: true (unsafe / spec-invalid).");
+      } else if (acao.trim() === "*") {
+        addF("WARN", "CORS", "Access-Control-Allow-Origin: * exposes response to any origin; ensure resource is strictly public.");
+      } else if (acao.trim().toLowerCase() === "null") {
+        addF("FAIL", "CORS", "Origin 'null' can be forged by sandboxed iframes; never trust null origin.");
+      } else if (!/origin/i.test(vary)) {
+        addF("WARN", "CORS Vary", `Origin '${acao}' set without 'Vary: Origin'; verify shared caches don't cross-contaminate.`);
+      } else {
+        addF("PASS", "CORS", `Explicit origin '${acao}' with Vary: Origin.`);
+      }
+    }
+
+    if (setCookies.length) {
+      setCookies.forEach((ck, idx) => {
+        const miss = [];
+        if (!/;\s*httponly/i.test(ck)) miss.push("HttpOnly");
+        if (!/;\s*secure/i.test(ck)) miss.push("Secure");
+        if (!/;\s*samesite=/i.test(ck)) miss.push("SameSite");
+        if (miss.length) addF("WARN", `Set-Cookie #${idx + 1}`, `Missing flags: ${miss.join(", ")}.`);
+        else addF("PASS", `Set-Cookie #${idx + 1}`, "HttpOnly + Secure + SameSite flags present.");
+      });
+    }
+
+    const fails = findings.filter((f) => f.startsWith("[FAIL]")).length;
+    const warns = findings.filter((f) => f.startsWith("[WARN]")).length;
+    const passes = findings.filter((f) => f.startsWith("[PASS]")).length;
+    return [
+      `Parsed ${parsedCount} header(s) · PASS ${passes} · WARN ${warns} · FAIL ${fails}`,
+      "---",
+      ...findings
+    ].join("\n");
+  }
+
+  // Pure-JS FIPS 180-4 SHA-256 + RFC 2104 HMAC-SHA256 fallback (safe when file:// WebView disables crypto.subtle)
+  const SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  function utf8Bytes(str) {
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(String(str));
+    const enc = unescape(encodeURIComponent(String(str)));
+    const out = new Uint8Array(enc.length);
+    for (let i = 0; i < enc.length; i++) out[i] = enc.charCodeAt(i);
+    return out;
+  }
+
+  function sha256Bytes(bytes) {
+    const bitLen = bytes.length * 8;
+    const padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+    const msg = new Uint8Array(padLen);
+    msg.set(bytes, 0);
+    msg[bytes.length] = 0x80;
+    const hi = Math.floor(bitLen / 0x100000000);
+    const lo = bitLen >>> 0;
+    const dv = new DataView(msg.buffer);
+    dv.setUint32(padLen - 8, hi, false);
+    dv.setUint32(padLen - 4, lo, false);
+
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+    for (let off = 0; off < padLen; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+
+    const out = new Uint8Array(32);
+    const outDv = new DataView(out.buffer);
+    [h0, h1, h2, h3, h4, h5, h6, h7].forEach((v, i) => outDv.setUint32(i * 4, v, false));
+    return out;
+  }
+
+  function hmacSha256Bytes(keyBytes, msgBytes) {
+    let k = keyBytes;
+    if (k.length > 64) k = sha256Bytes(k);
+    const kPad = new Uint8Array(64);
+    kPad.set(k, 0);
+    const ipad = new Uint8Array(64 + msgBytes.length);
+    const opad = new Uint8Array(64 + 32);
+    for (let i = 0; i < 64; i++) {
+      ipad[i] = kPad[i] ^ 0x36;
+      opad[i] = kPad[i] ^ 0x5c;
+    }
+    ipad.set(msgBytes, 64);
+    opad.set(sha256Bytes(ipad), 64);
+    return sha256Bytes(opad);
+  }
+
+  function toHex(bytes) {
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function toB64(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function constantTimeHexEqual(a, b) {
+    const clean = (s) => String(s || "").trim().toLowerCase().replace(/^sha256=/, "");
+    const x = clean(a);
+    const y = clean(b);
+    if (!x || x.length !== y.length) return false;
+    let diff = 0;
+    for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+    return diff === 0;
+  }
+
+  async function computeSha256OrHmac(msg, key, expectedHex) {
+    const msgBytes = utf8Bytes(msg);
+    const hasKey = String(key || "").length > 0;
+    let digestBytes;
+    let engine;
+
+    if (typeof crypto !== "undefined" && crypto.subtle) {
+      try {
+        if (hasKey) {
+          const kObj = await crypto.subtle.importKey(
+            "raw",
+            utf8Bytes(key),
+            { name: "HMAC", hash: "SHA-256" },
+            false,
+            ["sign"]
+          );
+          digestBytes = new Uint8Array(await crypto.subtle.sign("HMAC", kObj, msgBytes));
+        } else {
+          digestBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", msgBytes));
+        }
+        engine = "Web Crypto API (crypto.subtle)";
+      } catch {
+        digestBytes = hasKey ? hmacSha256Bytes(utf8Bytes(key), msgBytes) : sha256Bytes(msgBytes);
+        engine = "Pure-JS FIPS 180-4 fallback";
+      }
+    } else {
+      digestBytes = hasKey ? hmacSha256Bytes(utf8Bytes(key), msgBytes) : sha256Bytes(msgBytes);
+      engine = "Pure-JS FIPS 180-4 fallback (file:// safe)";
+    }
+
+    const hex = toHex(digestBytes);
+    const b64 = toB64(digestBytes);
+    const lines = [
+      `Algorithm: ${hasKey ? "HMAC-SHA256" : "SHA-256"}`,
+      `Engine:    ${engine}`,
+      `Hex:       ${hex}`,
+      `Base64:    ${b64}`
+    ];
+
+    const exp = String(expectedHex || "").trim();
+    if (exp) {
+      const normalized = exp.toLowerCase().replace(/^sha256=/, "");
+      if (!/^[0-9a-f]{64}$/.test(normalized)) {
+        lines.push(`Verify:    INVALID expected format (need 64 hex chars, got ${normalized.length})`);
+      } else {
+        const ok = constantTimeHexEqual(hex, normalized);
+        lines.push(`Verify:    ${ok ? "MATCH VERIFIED (constant-time equal)" : "MISMATCH (digests differ)"}`);
+      }
+    }
+    return { hex, b64, engine, text: lines.join("\n") };
+  }
+
+  function decodeB64UrlUtf8(seg) {
+    let b64 = String(seg || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (typeof TextDecoder !== "undefined") return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+    return decodeURIComponent(escape(bin));
+  }
+
+  function fmtDeltaSec(sec) {
+    const abs = Math.abs(Math.round(sec));
+    if (abs < 60) return `${abs}s`;
+    if (abs < 3600) return `${Math.floor(abs / 60)}m ${abs % 60}s`;
+    if (abs < 86400) return `${Math.floor(abs / 3600)}h ${Math.floor((abs % 3600) / 60)}m`;
+    return `${Math.floor(abs / 86400)}d ${Math.floor((abs % 86400) / 3600)}h`;
+  }
+
+  function inspectJwtToken(rawToken, nowSec = Math.floor(Date.now() / 1000)) {
+    const token = String(rawToken || "").trim().replace(/^Bearer\s+/i, "");
+    if (!token) return "Paste a JWT string (header.payload.signature) first.";
+    const parts = token.split(".");
+    if (parts.length === 5) {
+      return "5-part JWE (encrypted JWT) detected; header/payload require decryption key externally.";
+    }
+    if (parts.length !== 3) {
+      return `Invalid JWT structure: expected 3 dot-separated segments, got ${parts.length}.`;
+    }
+
+    let hdr, claims;
+    try {
+      hdr = JSON.parse(decodeB64UrlUtf8(parts[0]));
+    } catch {
+      return "Failed to Base64URL-decode or parse JWT header JSON.";
+    }
+    try {
+      claims = JSON.parse(decodeB64UrlUtf8(parts[1]));
+    } catch {
+      return "Failed to Base64URL-decode or parse JWT payload JSON.";
+    }
+
+    const alerts = [];
+    const alg = String(hdr?.alg || "");
+    if (!alg || alg.toLowerCase() === "none") {
+      alerts.push("[FAIL] Unsafe 'alg' ('none' or missing): must enforce explicit allowlisted algorithms server-side.");
+    } else {
+      alerts.push(`[INFO] Header alg=${alg}, typ=${hdr?.typ || "unset"}`);
+    }
+    if (hdr?.jku || hdr?.x5u || hdr?.jwk) {
+      alerts.push("[WARN] Header embeds jku/x5u/jwk — ensure server ignores untrusted key URLs/embedded keys.");
+    }
+    if (!parts[2] && alg.toLowerCase() !== "none") {
+      alerts.push("[FAIL] Missing signature segment.");
+    } else {
+      alerts.push(`[INFO] Signature present (${parts[2].length} b64url chars) · NOT cryptographically verified offline.`);
+    }
+
+    if (typeof claims?.exp === "number") {
+      const expIso = new Date(claims.exp * 1000).toISOString();
+      if (nowSec >= claims.exp) alerts.push(`[FAIL] EXPIRED: exp=${expIso} (${fmtDeltaSec(nowSec - claims.exp)} ago)`);
+      else alerts.push(`[PASS] Valid expiry: exp=${expIso} (in ${fmtDeltaSec(claims.exp - nowSec)})`);
+    } else {
+      alerts.push("[WARN] Missing 'exp' claim (token never expires unless revoked).");
+    }
+
+    if (typeof claims?.nbf === "number") {
+      const nbfIso = new Date(claims.nbf * 1000).toISOString();
+      if (nowSec < claims.nbf) alerts.push(`[WARN] Not yet active: nbf=${nbfIso} (starts in ${fmtDeltaSec(claims.nbf - nowSec)})`);
+      else alerts.push(`[PASS] Active since nbf=${nbfIso}`);
+    }
+
+    if (typeof claims?.iat === "number") {
+      alerts.push(`[INFO] Issued at iat=${new Date(claims.iat * 1000).toISOString()}`);
+    }
+
+    return [
+      ...alerts,
+      "",
+      "HEADER:",
+      JSON.stringify(hdr, null, 2),
+      "",
+      "CLAIMS:",
+      JSON.stringify(claims, null, 2)
+    ].join("\n");
+  }
+
+  let cyberCheckState = {};
+
+  function updateChecklistBadge() {
+    const done = CYBER_CHECKLIST_ITEMS.filter((it) => !!cyberCheckState[it.id]).length;
+    const total = CYBER_CHECKLIST_ITEMS.length;
+    const badge = $("cyberCheckCount");
+    badge.textContent = `${done}/${total} verified`;
+    badge.classList.toggle("ok", done === total);
+  }
+
+  function renderCyberChecklist() {
+    const box = $("cyberChecklist");
+    box.textContent = "";
+    for (const item of CYBER_CHECKLIST_ITEMS) {
+      const lbl = document.createElement("label");
+      lbl.className = "chk-row";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!cyberCheckState[item.id];
+      cb.addEventListener("change", async () => {
+        cyberCheckState[item.id] = cb.checked;
+        await dbPut("kv", { id: "cyberChecklist", time: Date.now(), value: cyberCheckState });
+        lsSet("cyberChecklist", cyberCheckState);
+        updateChecklistBadge();
+      });
+      const txt = document.createElement("span");
+      txt.textContent = item.text;
+      lbl.append(cb, txt);
+      box.appendChild(lbl);
+    }
+    updateChecklistBadge();
+  }
+
+  async function loadCyberChecklist() {
+    try {
+      const rows = await dbAll("kv");
+      const row = rows.find((r) => r.id === "cyberChecklist");
+      if (row && row.value && typeof row.value === "object") {
+        cyberCheckState = row.value;
+      } else {
+        const raw = lsGet("cyberChecklist", null);
+        if (raw && typeof raw === "object") cyberCheckState = raw;
+        else if (typeof raw === "string" && raw) cyberCheckState = JSON.parse(raw);
+      }
+    } catch {
+      cyberCheckState = {};
+    }
+    renderCyberChecklist();
+  }
+
+  // Cyber tool listeners & CORE shortcut
+  if ($("persona")) {
+    $("persona").addEventListener("change", syncEthicalBar);
+  }
+  if ($("squad")) {
+    $("squad").addEventListener("change", () => setTimeout(syncEthicalBar, 0));
+  }
+  document.querySelectorAll(".agent-select").forEach((sel) => {
+    sel.addEventListener("change", () => setTimeout(syncEthicalBar, 0));
+  });
+  if ($("roster")) {
+    $("roster").addEventListener("click", () => setTimeout(syncEthicalBar, 0));
+  }
+  if ($("openCyberFromCoreBtn")) {
+    $("openCyberFromCoreBtn").addEventListener("click", () => showTab("cyber"));
+  }
+
+  $("hdrAnalyzeBtn").addEventListener("click", async () => {
+    const out = analyzeSecurityHeaders($("hdrInput").value);
+    $("hdrOutput").textContent = out;
+    await addLog("Cyber headers & CORS analysis run offline");
+  });
+  $("hdrSampleBtn").addEventListener("click", () => {
+    $("hdrInput").value = [
+      "HTTP/1.1 200 OK",
+      "Strict-Transport-Security: max-age=31536000; includeSubDomains",
+      "X-Content-Type-Options: nosniff",
+      "X-Frame-Options: SAMEORIGIN",
+      "Referrer-Policy: strict-origin-when-cross-origin",
+      "Access-Control-Allow-Origin: *",
+      "Access-Control-Allow-Credentials: true"
+    ].join("\n");
+    $("hdrOutput").textContent = analyzeSecurityHeaders($("hdrInput").value);
+  });
+
+  $("hmacRunBtn").addEventListener("click", async () => {
+    try {
+      const res = await computeSha256OrHmac($("hmacMsg").value, $("hmacKey").value, $("hmacExpected").value);
+      $("hmacOutput").textContent = res.text;
+      await addLog(`Cyber ${$("hmacKey").value ? "HMAC-SHA256" : "SHA-256"} computed (${res.engine})`);
+    } catch (err) {
+      $("hmacOutput").textContent = `Crypto error: ${err?.message || err}`;
+    }
+  });
+  $("hmacClearBtn").addEventListener("click", () => {
+    $("hmacMsg").value = "";
+    $("hmacKey").value = "";
+    $("hmacExpected").value = "";
+    $("hmacOutput").textContent = "Ready (uses Web Crypto API with pure-JS SHA-256 fallback).";
+  });
+
+  $("jwtInspectBtn").addEventListener("click", async () => {
+    $("jwtOutput").textContent = inspectJwtToken($("jwtInput").value);
+    await addLog("Cyber JWT claims inspection run offline");
+  });
+  $("jwtSampleBtn").addEventListener("click", () => {
+    const b64u = (obj) => {
+      const bytes = utf8Bytes(JSON.stringify(obj));
+      return toB64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    };
+    const now = Math.floor(Date.now() / 1000);
+    const demoHdr = b64u({ alg: "HS256", typ: "JWT" });
+    const demoPayload = b64u({
+      sub: "user_demo_104",
+      iss: "https://auth.example.invalid",
+      aud: "altron-api",
+      role: "auditor",
+      iat: now - 7200,
+      exp: now - 300
+    });
+    $("jwtInput").value = `${demoHdr}.${demoPayload}.demo-unsigned-placeholder`;
+    $("jwtOutput").textContent = inspectJwtToken($("jwtInput").value);
+  });
+
+  $("cyberResetBtn").addEventListener("click", async () => {
+    cyberCheckState = {};
+    await dbPut("kv", { id: "cyberChecklist", time: Date.now(), value: cyberCheckState });
+    lsSet("cyberChecklist", {});
+    renderCyberChecklist();
+    await addLog("Defensive API checklist reset");
+    toast("Defensive checklist reset");
+  });
+
+  if (typeof globalThis !== "undefined") {
+    globalThis.__ALTRON_CYBER__ = {
+      analyzeSecurityHeaders,
+      computeSha256OrHmac,
+      inspectJwtToken,
+      sha256Bytes,
+      hmacSha256Bytes,
+      toHex
+    };
+    globalThis.__ALTRON_STATE__ = {
+      resolvePersonaId,
+      getPersonaObj,
+      ruleEnabled,
+      allRules,
+      executeAutomationRule,
+      getCounts: () => {
+        const list = allRules();
+        return {
+          squads: squadsList.length,
+          agents: agentsList.length,
+          personas: personasList.map((p) => p.name),
+          rules: list.length,
+          activeRules: list.filter((r) => r.enabled !== false).length
+        };
+      }
+    };
+  }
+
+  // Initial synchronous render + non-blocking hydration
+  renderRoster("ALL");
+  renderCyberChecklist();
+  renderAutomationRules();
+  syncEthicalBar();
+  paintHeader();
+
+  (async () => {
+    try {
+      await loadPersonasJson();
+      populatePersonaSelect();
+      await loadAutomationRules();
+      await loadAgentsJson();
+      populateSquadAndAgentControls();
+      const kvRows = await dbAll("kv");
+      const savedLockedRow = kvRows.find((r) => r.id === "locked");
+      if (savedLockedRow && typeof savedLockedRow.value === "boolean") lsSet("locked", savedLockedRow.value);
+
+      const savedPersonaRow = kvRows.find((r) => r.id === "persona");
+      const savedP = resolvePersonaId(savedPersonaRow?.value || lsGet("persona", "beast"));
+      if ($("persona")) $("persona").value = savedP;
+
+      const savedAgentRow = kvRows.find((r) => r.id === "activeAgentId");
+      const savedAgentId = savedAgentRow?.value || lsGet("key.activeAgentId", "");
+      if (savedAgentId) await selectAgentById(savedAgentId, { jumpToCore: false, notify: false, syncPersona: false });
+      else renderRoster(activeFilter);
+      updatePersonaMeta($("persona").value);
+      syncEthicalBar();
+
+      const hookRow = kvRows.find((r) => r.id === "runnerHook");
+      if ($("k_runnerHook")) $("k_runnerHook").checked = hookRow ? !!hookRow.value : !!lsGet("key.runnerHook", false);
+      updateHookStateBadge();
+
+      const cfg = await loadSettings();
+      for (const k of KEY_IDS) $("k_" + k).value = cfg[k] || "";
+      const hist = await dbAll("history");
+      if (hist.length) {
+        for (const h of hist.slice(-10)) {
+          addCard($("feed"), `${h.source || "LOCAL"} · ${h.squad} / ${h.agent}`, `${h.command}\n\n${h.reply}`);
+        }
+        lastReply = hist[hist.length - 1].reply || "";
+      } else if (!$("feed").childElementCount) {
+        const list = allRules();
+        const activeRules = list.filter((r) => r.enabled !== false).length;
+        addCard(
+          $("feed"),
+          "ALTRON 26 · NO KEY Local Ready",
+          `Immediate startup complete. ${agentsList.length} agents (${squadsList.length} squads), ${personasList.length} personas (Beast, Friend, Maya, Friday), and ${activeRules}/${list.length} automation rules ready offline.`
+        );
+      }
+      await loadCyberChecklist();
+      await renderAutomationRuns();
+      await paintHeader();
+      await renderVault();
+      await renderOutbox();
+      await renderHud();
+    } catch {}
+  })();
+})();
+</script>
+</body>
+</html>
