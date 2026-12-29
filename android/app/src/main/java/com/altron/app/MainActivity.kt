@@ -36,23 +36,22 @@ class MainActivity : Activity() {
         web.setWebViewClient(LocalAssets())
         web.setWebChromeClient(FileChooser())
         web.addJavascriptInterface(AltronBridge(this, voice), "Android")
-        // A fixed https origin keeps storage stable and allows encryption
+        // A fixed https origin keeps IndexedDB & WebCrypto stable across updates
         web.loadUrl("https://$HOST/assets/altron.html")
     }
 
-    /** Serves altron.html from the APK and refuses to open any other page. */
+    /** Serves altron.html / index.html from the APK and blocks arbitrary navigation. */
     private inner class LocalAssets : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             val url = request.url
-            if (url.host != HOST) return null // normal network (your cloud API)
-            return if (url.path == "/assets/altron.html") {
+            if (url.host != HOST) return null // normal network (cloud executor / AI APIs)
+            return if (url.path == "/assets/altron.html" || url.path == "/assets/index.html") {
                 WebResourceResponse("text/html", "utf-8", assets.open("altron.html"))
             } else {
                 WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
             }
         }
 
-        // This signature works on every Android version (newer ones forward to it)
         @Deprecated("Deprecated in Java")
         override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean =
             Uri.parse(url).host != HOST
@@ -92,7 +91,6 @@ class MainActivity : Activity() {
     /** Sends one safely quoted string to a JavaScript function. */
     fun callJs(function: String, argument: String) {
         runOnUiThread {
-            // A late network reply must not touch a closed screen
             if (!isDestroyed) web.evaluateJavascript("$function(${JSONObject.quote(argument)})", null)
         }
     }

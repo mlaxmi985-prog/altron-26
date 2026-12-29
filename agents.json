@@ -5,6 +5,15 @@
   "keywords": "omega|altron|supervisor|master agent"
  },
  "blocked": "\\brm\\s+-[a-z]*r[a-z]*f|\\bmkfs\\b|\\bformat\\s+c:|\\bdrop\\s+(table|database)\\b|\\bfactory\\s+reset\\s+(my\\s+)?(phone|device)\\b",
+ "squad_info": {
+  "CORE": "Core Brain & Command — multi-model routing, intent parsing, IndexedDB memory sync, priority queue",
+  "CODE": "Dev, Code & APK Ops — code architecture, WebView debugging, Gradle APK builds, CI self-healing",
+  "SEC": "Security & Guardian — Guardian firewall, HMAC gates, emergency lockdown, defensive cyber lab",
+  "DATA": "Vault & Storage — AES-GCM encrypted notes, offline outbox queue, backup & cloud sync",
+  "MEDIA": "Media & Content Studio — Hindi/Hinglish 3D Shorts prompts, ElevenLabs voice tagging, SFX cues",
+  "OPS": "Automation & Connectors — APScheduler cron jobs, MCP bridge, webhooks, CI/error log monitoring",
+  "RECON": "Research & Productivity — web synthesis, comparisons, structured summaries, workflow digests"
+ },
  "squads": {
   "CORE": {
    "Orchestrator": "orchestrate|manage|coordinate",
@@ -23,8 +32,8 @@
   },
   "SEC": {
    "Guard Firewall": "firewall|security|secure|hack|threat",
-   "Lockdown Control": "lockdown|lock|unlock",
-   "Owner Control": "owner|pin|token|access control",
+   "Lockdown Control": "lockdown|lock|unlock|emergency",
+   "Owner Control": "owner|pin|token|access control|hmac",
    "Permission Checker": "permission|permissions|privacy",
    "Command Verifier": "verify command|is it safe|safe command"
   },
@@ -36,15 +45,15 @@
    "Cache Manager": "cache|clear storage"
   },
   "MEDIA": {
-   "Voice Over Writer": "voice over|voiceover|narration",
+   "Voice Over Writer": "voice over|voiceover|narration|elevenlabs",
    "Voice Interface": "tts|stt|speak|voice",
-   "Reel Planner": "reel|reels|short|story|video|kahani",
+   "Reel Planner": "reel|reels|short|story|video|kahani|3d|pixar",
    "Prompt Drafter": "prompt|image prompt|video prompt",
    "Sound Cues": "sfx|bgm|music|sound effect"
   },
   "OPS": {
    "Cron Scheduler": "cron|schedule|scheduler|automation",
-   "Webhook Trigger": "webhook|api trigger",
+   "Webhook Trigger": "webhook|api trigger|mcp",
    "Repo Sync Checker": "repo|github|commit|push",
    "Deploy Monitor": "deploy|deployment|render|railway|server",
    "Log Monitor": "logs|log|monitor"

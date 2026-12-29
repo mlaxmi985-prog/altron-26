@@ -14,11 +14,11 @@ android {
     namespace "com.altron.app"
     compileSdk 35
     defaultConfig {
-        applicationId "com.altron.app"
+        applicationId "com.altron26.app"
         minSdk 24
         targetSdk 34
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer)
-        versionName "2.0"
+        versionName "2.6"
     }
     sourceSets { main { assets.srcDir webAssets } }
     compileOptions {

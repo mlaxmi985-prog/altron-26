@@ -1,22 +1,25 @@
-"""Server-side multi-AI router. Keys come only from environment variables."""
+"""Server-side multi-AI and ElevenLabs TTS router. Keys come only from env vars."""
 import json
 import os
 import re
-import urllib.error
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
+import httpx
 from google import genai
 from google.genai import errors, types
 
 CONFIG = json.loads((Path(__file__).parent / "providers.json").read_text(encoding="utf-8"))
 PROVIDERS = CONFIG["providers"]
+TTS_PROVIDERS = CONFIG.get("tts", {})
 CODE = re.compile(CONFIG["codeKeywords"], re.I)
 
 
 def key_for(pid):
-    return os.getenv(PROVIDERS[pid]["keyName"], "")
+    if pid in PROVIDERS:
+        return os.getenv(PROVIDERS[pid]["keyName"], "")
+    if pid in TTS_PROVIDERS:
+        return os.getenv(TTS_PROVIDERS[pid]["keyName"], "")
+    return ""
 
 
 def model_for(pid):
@@ -27,18 +30,21 @@ def configured():
     return [PROVIDERS[p]["name"] for p in PROVIDERS if key_for(p)]
 
 
+def tts_configured():
+    return [TTS_PROVIDERS[p]["name"] for p in TTS_PROVIDERS if key_for(p)]
+
+
 def task_kind(command, squad, mode=None):
     if mode in CONFIG["chains"]:
         return mode
     return "code" if squad in CONFIG["codeSquads"] or CODE.search(command) else "fast"
 
 
-def _post(url, headers, body):
-    request = urllib.request.Request(
-        url, data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json", **headers})
-    with urllib.request.urlopen(request, timeout=90) as response:
-        return json.load(response)
+def _post(url, headers, body, timeout=90.0):
+    with httpx.Client(timeout=timeout, follow_redirects=False) as client:
+        response = client.post(url, headers={"Content-Type": "application/json", **headers}, json=body)
+        response.raise_for_status()
+        return response.json()
 
 
 def call(pid, system, turns, command):
@@ -69,11 +75,38 @@ def call(pid, system, turns, command):
     return data["choices"][0]["message"]["content"] or ""
 
 
+def synthesize_elevenlabs(text, voice_id=None):
+    """Synthesize speech bytes via ElevenLabs when ELEVENLABS_API_KEY is configured."""
+    cfg = TTS_PROVIDERS.get("elevenlabs", {})
+    key = key_for("elevenlabs")
+    if not key:
+        return None, "ELEVENLABS_API_KEY not set on server"
+    vid = (voice_id or os.getenv(cfg.get("voiceEnv", "ELEVENLABS_VOICE_ID"), "")
+           or cfg.get("defaultVoiceId", "21m00Tcm4TlvDq8ikWAM"))
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{vid}"
+    payload = {
+        "text": text[:3500],
+        "model_id": cfg.get("model", "eleven_multilingual_v2"),
+        "voice_settings": {"stability": 0.45, "similarity_boost": 0.78},
+    }
+    try:
+        with httpx.Client(timeout=45.0, follow_redirects=False) as client:
+            res = client.post(
+                url,
+                headers={"xi-api-key": key, "Accept": "audio/mpeg", "Content-Type": "application/json"},
+                json=payload,
+            )
+            res.raise_for_status()
+            return res.content, None
+    except Exception as err:
+        return None, reason(err)
+
+
 def reason(err):
     """Short description that never includes the key or the request."""
     code = None
-    if isinstance(err, urllib.error.HTTPError):
-        code = err.code
+    if isinstance(err, httpx.HTTPStatusError):
+        code = err.response.status_code
     elif isinstance(err, errors.APIError):
         code = err.code
     if code in (401, 403):

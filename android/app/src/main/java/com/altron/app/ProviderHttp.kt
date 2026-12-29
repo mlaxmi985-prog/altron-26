@@ -1,14 +1,19 @@
 package com.altron.app
 
+import android.util.Base64
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 
-/** HTTPS POST for the AI providers only. Native calls avoid browser CORS limits. */
+/** HTTPS POST for the AI & ElevenLabs providers only. Native calls avoid browser CORS limits. */
 object ProviderHttp {
     private val HOSTS = setOf(
-        "api.anthropic.com", "api.openai.com", "generativelanguage.googleapis.com", "api.deepseek.com"
+        "api.anthropic.com",
+        "api.openai.com",
+        "generativelanguage.googleapis.com",
+        "api.deepseek.com",
+        "api.elevenlabs.io"
     )
 
     fun post(id: String, url: String, headersJson: String, body: String, done: (String) -> Unit) {
@@ -31,7 +36,13 @@ object ProviderHttp {
                 open.outputStream.use { it.write(body.toByteArray()) }
                 status = open.responseCode
                 val stream = if (status < 400) open.inputStream else open.errorStream
-                reply = stream?.bufferedReader()?.use { it.readText() } ?: ""
+                val contentType = open.contentType ?: ""
+                reply = if (status in 200..299 && contentType.startsWith("audio/")) {
+                    val bytes = stream?.readBytes() ?: ByteArray(0)
+                    Base64.encodeToString(bytes, Base64.NO_WRAP)
+                } else {
+                    stream?.bufferedReader()?.use { it.readText() } ?: ""
+                }
             } catch (e: Exception) {
                 status = 0 // unreachable, timed out or not allowed
             } finally {
