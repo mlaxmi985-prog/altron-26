@@ -3,6 +3,7 @@ name: Build ALTRON 26 APK
 on:
   push:
     branches: [main, fix/apk-build]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -37,3 +38,28 @@ jobs:
           name: altron-26-app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  publish-release:
+    needs: build-apk
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built APK
+        uses: actions/download-artifact@v4
+        with:
+          name: altron-26-app-debug
+          path: release-dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mv release-dist/app-debug.apk release-dist/altron-26-app-debug.apk
+          SHA=$(sha256sum release-dist/altron-26-app-debug.apk | awk '{print $1}')
+          SIZE=$(wc -c < release-dist/altron-26-app-debug.apk)
+          gh release create "${GITHUB_REF_NAME}" release-dist/altron-26-app-debug.apk \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "ALTRON 26 (${GITHUB_REF_NAME})" \
+            --notes "Standalone ALTRON 26 Android debug APK (\`com.altron26.app\`, \`${SIZE}\` bytes, SHA-256: \`${SHA}\`)."
